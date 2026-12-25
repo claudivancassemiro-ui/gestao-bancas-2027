@@ -357,6 +357,14 @@
       "tipo": "ajuste_saldo",
       "valor": 54743,
       "descricao": "Atualização via painel"
+    },
+    {
+      "ano": 2026,
+      "periodo": "Dezembro",
+      "banca": "Parimatch",
+      "tipo": "ajuste_saldo",
+      "valor": 54743,
+      "descricao": "Atualização via painel"
     }
   ]
 }
