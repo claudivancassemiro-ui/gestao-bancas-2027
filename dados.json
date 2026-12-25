@@ -28,5 +28,13 @@
     { "banca": "1Win", "saldo_inicial": 13.78 },
     { "banca": "DollarPlay", "saldo_inicial": 5.11 }
   ],
-  "movimentacoes": []
+  "movimentacoes": [
+    {
+      "periodo": "Jan/2027",
+      "banca": "Parimatch",
+      "tipo": "lucro",
+      "valor": 30.46,
+      "descricao": "Ajuste de saldo para R$ 567,43"
+    }
+  ]
 }
