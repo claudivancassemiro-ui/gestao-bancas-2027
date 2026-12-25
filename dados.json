@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "titulo": "Gestão Bet 2027",
+    "moeda": "BRL",
+    "periodo_historico": "Out-Dez 2026",
+    "abertura_mes": "Janeiro/2027",
+    "saldo_inicial_jan_2027": 1572.81
+  },
+  "resumo_2026": {
+    "depositos": 4898.00,
+    "saques": 4383.52,
+    "lucro_liquido": 1058.33,
+    "roi_percentual": 21.61,
+    "saldo_final_dez_2026": 1572.81,
+    "casas_ativas": 12
+  },
+  "bancas_abertura_jan_2027": [
+    { "banca": "Parimatch", "saldo_inicial": 536.97 },
+    { "banca": "99play", "saldo_inicial": 231.26 },
+    { "banca": "BR365", "saldo_inicial": 179.23 },
+    { "banca": "Finta", "saldo_inicial": 167.20 },
+    { "banca": "Jogou", "saldo_inicial": 96.40 },
+    { "banca": "Betaro", "saldo_inicial": 94.17 },
+    { "banca": "4orbet", "saldo_inicial": 90.00 },
+    { "banca": "Giro Certo", "saldo_inicial": 67.67 },
+    { "banca": "Sorte Ganha", "saldo_inicial": 51.02 },
+    { "banca": "Betgreen", "saldo_inicial": 40.00 },
+    { "banca": "1Win", "saldo_inicial": 13.78 },
+    { "banca": "DollarPlay", "saldo_inicial": 5.11 }
+  ],
+  "movimentacoes": []
+}
