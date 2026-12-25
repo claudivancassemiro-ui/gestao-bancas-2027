@@ -22,7 +22,7 @@
     {
       "ano": 2026,
       "periodo": "Dezembro",
-      "depositos": 1548,
+      "depositos": 56291,
       "saques": 1746.1,
       "resultado": 54422.86
     }
@@ -31,9 +31,9 @@
     {
       "banca": "Parimatch",
       "saldo_inicial": 197.75,
-      "depositos_mes": 500,
+      "depositos_mes": 55243,
       "saques_mes": 450,
-      "saldo_final": 54743,
+      "saldo_final": 109486,
       "resultado_mes": 54495.25
     },
     {
@@ -214,9 +214,9 @@
       {
         "banca": "Parimatch",
         "saldo_inicial": 197.75,
-        "depositos_mes": 500,
+        "depositos_mes": 55243,
         "saques_mes": 450,
-        "saldo_final": 54743,
+        "saldo_final": 109486,
         "resultado_mes": 54495.25
       },
       {
@@ -363,6 +363,14 @@
       "periodo": "Dezembro",
       "banca": "Parimatch",
       "tipo": "ajuste_saldo",
+      "valor": 54743,
+      "descricao": "Atualização via painel"
+    },
+    {
+      "ano": 2026,
+      "periodo": "Dezembro",
+      "banca": "Parimatch",
+      "tipo": "deposito",
       "valor": 54743,
       "descricao": "Atualização via painel"
     }
