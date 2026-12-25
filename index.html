@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gestão Bet 2027 — Painel de Bancas</title>
+  <title>Gestão Bet — Mês Vigente</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -35,30 +35,20 @@
     h1 { margin: 0; font-size: 1.5rem; }
     .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, label.btn {
+    button, label.btn, select {
       background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
       padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
     }
     button:hover, label.btn:hover { border-color: var(--accent); }
-    button.primary {
-      background: var(--accent-2); color: #052e16; border-color: var(--accent-2);
-      font-weight: 700;
-    }
-    button.primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    select, input[type="number"], input[type="text"], input[type="password"] {
-      background: var(--panel); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 11px; border-radius: 8px; font-size: 0.9rem; width: 100%;
-    }
-    .toolbar select { width: auto; }
     .status-bar {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
       background: var(--panel); border: 1px solid var(--border);
       padding: 10px 14px; border-radius: 10px; margin-bottom: 18px; font-size: 0.85rem;
     }
-    .badge { padding: 3px 8px; border-radius: 999px; font-weight: 600; font-size: 0.78rem; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-weight: 600; font-size: 0.76rem; display: inline-block; }
     .badge-ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
     .badge-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-    .badge-err { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .badge-zero { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
     .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
     .tab-btn.active { background: var(--accent); color: #06101f; border-color: var(--accent); font-weight: 700; }
     .grid-kpis {
@@ -76,25 +66,19 @@
       gap: 14px; margin-bottom: 18px;
     }
     .chart-box { position: relative; height: 320px; }
-    .form-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px; margin-top: 12px; margin-bottom: 14px;
-    }
-    .field label { display: block; color: var(--muted); font-size: 0.82rem; margin-bottom: 6px; }
-    .hint { color: var(--muted); font-size: 0.8rem; margin-top: 6px; line-height: 1.4; }
+    .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
     th { color: var(--muted); font-weight: 600; }
     .right { text-align: right; }
+    .center { text-align: center; }
+    .pos { color: #86efac; }
+    .neg { color: #fca5a5; }
     .hidden { display: none; }
     details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
     pre {
       background: #070b16; padding: 12px; border-radius: 8px;
       overflow-x: auto; font-size: 0.8rem; color: #cbd5e1;
-    }
-    .msg-box {
-      margin-top: 12px; padding: 10px 12px; border-radius: 8px;
-      font-size: 0.88rem; border: 1px solid var(--border); background: var(--panel-2);
     }
   </style>
 </head>
@@ -102,8 +86,8 @@
   <div class="container">
     <header>
       <div>
-        <h1 id="tituloPainel">Gestão Bet 2027</h1>
-        <div class="subtitle" id="subtituloPainel">Histórico Out–Dez 2026 + Abertura Janeiro 2027</div>
+        <h1 id="tituloPainel">Gestão Bet — Mês Vigente</h1>
+        <div class="subtitle" id="subtituloPainel">Outubro a Dezembro • Todas as 17 bancas (ativas e zeradas)</div>
       </div>
       <div class="toolbar">
         <button id="btnRecarregar" type="button">Atualizar agora</button>
@@ -127,32 +111,31 @@
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="mensal" type="button">Movimentação Mensal</button>
-      <button class="tab-btn" data-tab="bancas" type="button">Bancas (Jan/2027)</button>
-      <button class="tab-btn" data-tab="atualizar" type="button">+ Atualizar (GitHub)</button>
+      <button class="tab-btn" data-tab="bancas" type="button">Bancas — Dezembro (17)</button>
       <button class="tab-btn" data-tab="schema" type="button">Esquema dados.json</button>
     </div>
 
     <section id="tab-mensal">
       <div class="grid-kpis">
         <div class="card">
-          <div class="kpi-label">Depósitos (2026 + Mov.)</div>
+          <div class="kpi-label">Depósitos (Out–Dez)</div>
           <div class="kpi-value" id="kpiDepositos">R$ 0</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Saques (2026 + Mov.)</div>
+          <div class="kpi-label">Saques (Out–Dez)</div>
           <div class="kpi-value" id="kpiSaques">R$ 0</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Lucro Líquido (Mov. Mensal)</div>
+          <div class="kpi-label">Lucro Acumulado</div>
           <div class="kpi-value" id="kpiLucro">R$ 0</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Saldo Inicial Jan/2027</div>
-          <div class="kpi-value" id="kpiSaldoInicial">R$ 0</div>
+          <div class="kpi-label">Saldo Consolidado (Dez)</div>
+          <div class="kpi-value" id="kpiSaldoAtual">R$ 0,00</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Saldo Consolidado Atual</div>
-          <div class="kpi-value" id="kpiSaldoAtual">R$ 0</div>
+          <div class="kpi-label">Bancas (Ativas / Zeradas)</div>
+          <div class="kpi-value" id="kpiCasas">0 / 0</div>
         </div>
       </div>
 
@@ -166,13 +149,13 @@
         </div>
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong>Evolução Acumulada (Inteiros BRL)</strong>
+            <strong>Evolução do Lucro Acumulado (Inteiros BRL)</strong>
           </div>
           <div class="chart-box"><canvas id="chartAcumulado"></canvas></div>
         </div>
       </div>
 
-      <div class="card">
+      <div class="card table-wrap">
         <strong>Conciliação Mensal</strong>
         <table>
           <thead>
@@ -189,14 +172,25 @@
     </section>
 
     <section id="tab-bancas" class="hidden">
-      <div class="card">
-        <strong>Bancas — Abertura Janeiro/2027 (precisão decimal preservada)</strong>
+      <div class="card table-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+          <strong id="tituloTabelaBancas">Bancas — Mês Vigente (Dezembro)</strong>
+          <select id="filtroStatus">
+            <option value="todas">Mostrar: Todas</option>
+            <option value="ativa">Apenas Ativas</option>
+            <option value="zerada">Apenas Zeradas</option>
+          </select>
+        </div>
         <table>
           <thead>
             <tr>
               <th>Banca</th>
+              <th class="center">Status</th>
               <th class="right">Saldo Inicial</th>
-              <th class="right">Saldo Atual</th>
+              <th class="right">Depósitos</th>
+              <th class="right">Saques</th>
+              <th class="right">Resultado</th>
+              <th class="right">Saldo Final</th>
             </tr>
           </thead>
           <tbody id="tbodyBancas"></tbody>
@@ -204,76 +198,10 @@
       </div>
     </section>
 
-    <section id="tab-atualizar" class="hidden">
-      <div class="card" style="margin-bottom:14px;">
-        <strong>1. Configuração do GitHub (salva apenas neste navegador)</strong>
-        <div class="form-grid">
-          <div class="field">
-            <label for="ghOwner">Usuário (Owner)</label>
-            <input id="ghOwner" type="text" value="claudivancassemiro-ui" />
-          </div>
-          <div class="field">
-            <label for="ghRepo">Repositório</label>
-            <input id="ghRepo" type="text" value="gestao-bancas-2027" />
-          </div>
-          <div class="field">
-            <label for="ghBranch">Branch</label>
-            <input id="ghBranch" type="text" value="main" />
-          </div>
-          <div class="field">
-            <label for="ghToken">Fine-grained PAT (Contents: Read & Write)</label>
-            <input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off" />
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="btnSalvarToken" type="button">Salvar token neste navegador</button>
-          <button id="btnLimparToken" type="button">Apagar token salvo</button>
-        </div>
-        <div class="hint">
-          O token fica guardado somente no <code>localStorage</code> deste navegador e nunca é enviado para o código do repositório.
-        </div>
-      </div>
-
-      <div class="card">
-        <strong>2. Nova movimentação ou ajuste de saldo</strong>
-        <div class="form-grid">
-          <div class="field">
-            <label for="movBanca">Banca</label>
-            <select id="movBanca"></select>
-          </div>
-          <div class="field">
-            <label for="movTipo">Tipo de lançamento</label>
-            <select id="movTipo">
-              <option value="ajuste_saldo">Ajustar saldo final (calcula diferença)</option>
-              <option value="lucro">Lucro (+)</option>
-              <option value="prejuizo">Prejuízo (-)</option>
-              <option value="deposito">Depósito (+)</option>
-              <option value="saque">Saque (-)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="movValor" id="labelMovValor">Novo saldo atual (R$)</label>
-            <input id="movValor" type="number" step="0.01" placeholder="Ex.: 567.43" />
-          </div>
-          <div class="field">
-            <label for="movPeriodo">Período</label>
-            <input id="movPeriodo" type="text" value="Jan/2027" />
-          </div>
-        </div>
-        <div class="field" style="margin-bottom:14px;">
-          <label for="movDesc">Descrição (opcional)</label>
-          <input id="movDesc" type="text" placeholder="Ex.: Ajuste de saldo ou aposta do fim de semana" />
-        </div>
-        <div class="hint" id="previewCalculo" style="margin-bottom:12px;"></div>
-        <button id="btnSalvarGitHub" class="primary" type="button">Salvar no GitHub (commit em dados.json)</button>
-        <div id="msgGitHub" class="msg-box hidden"></div>
-      </div>
-    </section>
-
     <section id="tab-schema" class="hidden">
       <div class="card">
         <details open>
-          <summary>Estrutura esperada em dados.json</summary>
+          <summary>Conteúdo atual de dados.json</summary>
           <pre id="preSchema"></pre>
         </details>
       </div>
@@ -283,42 +211,37 @@
   <script>
     const FALLBACK_DATA = {
       meta: {
-        titulo: "Gestão Bet 2027",
+        titulo: "Gestão Bet — Mês Vigente",
         moeda: "BRL",
-        periodo_historico: "Out-Dez 2026",
-        abertura_mes: "Janeiro/2027",
-        saldo_inicial_jan_2027: 1572.81
+        periodo_vigente: "Dezembro",
+        incluir_bancas_zeradas: true,
+        saldo_total_dezembro: 1572.81
       },
-      resumo_2026: {
-        depositos: 4898.00,
-        saques: 4383.52,
-        lucro_liquido: 1058.33,
-        roi_percentual: 21.61,
-        saldo_final_dez_2026: 1572.81,
-        casas_ativas: 12
-      },
-      bancas_abertura_jan_2027: [
-        { banca: "Parimatch", saldo_inicial: 536.97 },
-        { banca: "99play", saldo_inicial: 231.26 },
-        { banca: "BR365", saldo_inicial: 179.23 },
-        { banca: "Finta", saldo_inicial: 167.20 },
-        { banca: "Jogou", saldo_inicial: 96.40 },
-        { banca: "Betaro", saldo_inicial: 94.17 },
-        { banca: "4orbet", saldo_inicial: 90.00 },
-        { banca: "Giro Certo", saldo_inicial: 67.67 },
-        { banca: "Sorte Ganha", saldo_inicial: 51.02 },
-        { banca: "Betgreen", saldo_inicial: 40.00 },
-        { banca: "1Win", saldo_inicial: 13.78 },
-        { banca: "DollarPlay", saldo_inicial: 5.11 }
+      resumo_mensal: [
+        { periodo: "Outubro", depositos: 835.0, saques: 851.44, resultado: 206.1 },
+        { periodo: "Novembro", depositos: 2515.0, saques: 1785.98, resultado: 635.4 },
+        { periodo: "Dezembro", depositos: 1548.0, saques: 1746.1, resultado: 216.83 }
+      ],
+      bancas_vigentes: [
+        { banca: "1Win", saldo_inicial: 63.58, depositos_mes: 0, saques_mes: 0, saldo_final: 13.78, resultado_mes: -49.8, status: "ativa" },
+        { banca: "4orbet", saldo_inicial: 0, depositos_mes: 100, saques_mes: 0, saldo_final: 90, resultado_mes: -10, status: "ativa" },
+        { banca: "99play", saldo_inicial: 0, depositos_mes: 400, saques_mes: 300, saldo_final: 231.26, resultado_mes: 131.26, status: "ativa" },
+        { banca: "Alta Stake", saldo_inicial: 51.06, depositos_mes: 0, saques_mes: 51.06, saldo_final: 0, resultado_mes: 0, status: "zerada" },
+        { banca: "BR365", saldo_inicial: 190.09, depositos_mes: 100, saques_mes: 100, saldo_final: 179.23, resultado_mes: -10.86, status: "ativa" },
+        { banca: "Betaro", saldo_inicial: 0, depositos_mes: 128, saques_mes: 90, saldo_final: 94.17, resultado_mes: 56.17, status: "ativa" },
+        { banca: "Betgreen", saldo_inicial: 0, depositos_mes: 20, saques_mes: 0, saldo_final: 40, resultado_mes: 20, status: "ativa" },
+        { banca: "Bingo em Casa", saldo_inicial: 0, depositos_mes: 150, saques_mes: 285.87, saldo_final: 0, resultado_mes: 135.87, status: "zerada" },
+        { banca: "CampeonBet", saldo_inicial: 292.08, depositos_mes: 0, saques_mes: 0, saldo_final: 0, resultado_mes: -292.08, status: "zerada" },
+        { banca: "DollarPlay", saldo_inicial: 0, depositos_mes: 100, saques_mes: 0, saldo_final: 5.11, resultado_mes: -94.89, status: "ativa" },
+        { banca: "Finta", saldo_inicial: 123, depositos_mes: 0, saques_mes: 0, saldo_final: 167.2, resultado_mes: 44.2, status: "ativa" },
+        { banca: "Futamina", saldo_inicial: 12.9, depositos_mes: 0, saques_mes: 0, saldo_final: 0, resultado_mes: -12.9, status: "zerada" },
+        { banca: "Giro Certo", saldo_inicial: 67.67, depositos_mes: 0, saques_mes: 0, saldo_final: 67.67, resultado_mes: 0, status: "ativa" },
+        { banca: "Jogou", saldo_inicial: 65, depositos_mes: 50, saques_mes: 50, saldo_final: 96.4, resultado_mes: 31.4, status: "ativa" },
+        { banca: "Parimatch", saldo_inicial: 197.75, depositos_mes: 500, saques_mes: 450, saldo_final: 536.97, resultado_mes: 289.22, status: "ativa" },
+        { banca: "Sorte Ganha", saldo_inicial: 51.02, depositos_mes: 0, saques_mes: 0, saldo_final: 51.02, resultado_mes: 0, status: "ativa" },
+        { banca: "Stake", saldo_inicial: 439.93, depositos_mes: 0, saques_mes: 419.17, saldo_final: 0, resultado_mes: -20.76, status: "zerada" }
       ],
       movimentacoes: []
-    };
-
-    const LS_KEYS = {
-      owner: "gb2027_gh_owner",
-      repo: "gb2027_gh_repo",
-      branch: "gb2027_gh_branch",
-      token: "gb2027_gh_token"
     };
 
     const fmtIntBRL = (v) =>
@@ -362,117 +285,160 @@
     let chartMensal = null;
     let chartAcumulado = null;
     let pollingTimer = null;
-    let currentRawData = FALLBACK_DATA;
-    let currentSaldoMap = new Map();
+    let lastConsolidated = null;
 
     function consolidarDados(raw) {
       const data = { ...FALLBACK_DATA, ...(raw || {}) };
-      const r26 = { ...FALLBACK_DATA.resumo_2026, ...(data.resumo_2026 || {}) };
-      const bancas = Array.isArray(data.bancas_abertura_jan_2027) && data.bancas_abertura_jan_2027.length
-        ? data.bancas_abertura_jan_2027
-        : FALLBACK_DATA.bancas_abertura_jan_2027;
+      const resumo = Array.isArray(data.resumo_mensal) && data.resumo_mensal.length
+        ? data.resumo_mensal.map((r) => ({
+            periodo: r.periodo,
+            depositos: Number(r.depositos || 0),
+            saques: Number(r.saques || 0),
+            resultado: Number(r.resultado || 0)
+          }))
+        : FALLBACK_DATA.resumo_mensal.map((r) => ({ ...r }));
+
+      const bancasBase = Array.isArray(data.bancas_vigentes) && data.bancas_vigentes.length
+        ? data.bancas_vigentes
+        : FALLBACK_DATA.bancas_vigentes;
+
+      const bancasMap = new Map(
+        bancasBase.map((b) => [
+          b.banca,
+          {
+            banca: b.banca,
+            saldo_inicial: Number(b.saldo_inicial || 0),
+            depositos_mes: Number(b.depositos_mes || 0),
+            saques_mes: Number(b.saques_mes || 0),
+            resultado_mes: Number(b.resultado_mes || 0),
+            saldo_final: Number(b.saldo_final || 0),
+            status: Number(b.saldo_final || 0) > 0 ? "ativa" : "zerada"
+          }
+        ])
+      );
+
+      const porPeriodo = new Map(resumo.map((r) => [r.periodo, { ...r }]));
       const movs = Array.isArray(data.movimentacoes) ? data.movimentacoes : [];
 
-      const saldoMap = new Map(bancas.map((b) => [b.banca, Number(b.saldo_inicial || 0)]));
-      let depExtra = 0;
-      let saqExtra = 0;
-      let lucroExtra = 0;
-
-      const porPeriodo = new Map();
-      porPeriodo.set("Out–Dez/2026", {
-        depositos: Number(r26.depositos || 0),
-        saques: Number(r26.saques || 0),
-        resultado: Number(r26.lucro_liquido || 0)
-      });
-
       for (const m of movs) {
-        const periodo = m.periodo || m.mes || "Jan/2027";
+        const periodo = m.periodo || data.meta?.periodo_vigente || "Dezembro";
         const tipo = (m.tipo || "").toLowerCase();
         const valor = Number(m.valor || 0);
-        const banca = m.banca;
+        const bancaNome = m.banca;
 
         if (!porPeriodo.has(periodo)) {
-          porPeriodo.set(periodo, { depositos: 0, saques: 0, resultado: 0 });
+          porPeriodo.set(periodo, { periodo, depositos: 0, saques: 0, resultado: 0 });
         }
-        const entry = porPeriodo.get(periodo);
+        const pEntry = porPeriodo.get(periodo);
+
+        if (bancaNome && !bancasMap.has(bancaNome)) {
+          bancasMap.set(bancaNome, {
+            banca: bancaNome,
+            saldo_inicial: 0,
+            depositos_mes: 0,
+            saques_mes: 0,
+            resultado_mes: 0,
+            saldo_final: 0,
+            status: "zerada"
+          });
+        }
+        const bEntry = bancaNome ? bancasMap.get(bancaNome) : null;
 
         if (tipo === "deposito" || tipo === "depósito") {
-          entry.depositos += valor;
-          depExtra += valor;
-          if (banca && saldoMap.has(banca)) saldoMap.set(banca, saldoMap.get(banca) + valor);
+          pEntry.depositos += valor;
+          if (bEntry) {
+            bEntry.depositos_mes += valor;
+            bEntry.saldo_final += valor;
+          }
         } else if (tipo === "saque") {
-          entry.saques += valor;
-          saqExtra += valor;
-          if (banca && saldoMap.has(banca)) saldoMap.set(banca, saldoMap.get(banca) - valor);
+          pEntry.saques += valor;
+          if (bEntry) {
+            bEntry.saques_mes += valor;
+            bEntry.saldo_final -= valor;
+          }
         } else if (tipo === "lucro" || tipo === "prejuizo" || tipo === "resultado") {
           const delta = tipo === "prejuizo" ? -Math.abs(valor) : valor;
-          entry.resultado += delta;
-          lucroExtra += delta;
-          if (banca && saldoMap.has(banca)) saldoMap.set(banca, saldoMap.get(banca) + delta);
+          pEntry.resultado += delta;
+          if (bEntry) {
+            bEntry.resultado_mes += delta;
+            bEntry.saldo_final += delta;
+          }
+        }
+
+        if (bEntry) {
+          bEntry.status = bEntry.saldo_final > 0.004 ? "ativa" : "zerada";
         }
       }
 
-      currentSaldoMap = saldoMap;
-      const saldoInicialJan = Number(data.meta?.saldo_inicial_jan_2027 ?? r26.saldo_final_dez_2026 ?? 1572.81);
-      const saldoAtual = Array.from(saldoMap.values()).reduce((a, b) => a + b, 0);
+      const periodos = Array.from(porPeriodo.values());
+      const bancas = Array.from(bancasMap.values()).sort((a, b) => b.saldo_final - a.saldo_final || a.banca.localeCompare(b.banca));
+
+      const depositosTotal = periodos.reduce((s, p) => s + p.depositos, 0);
+      const saquesTotal = periodos.reduce((s, p) => s + p.saques, 0);
+      const lucroTotal = periodos.reduce((s, p) => s + p.resultado, 0);
+      const saldoAtual = bancas.reduce((s, b) => s + b.saldo_final, 0);
+      const ativas = bancas.filter((b) => b.status === "ativa").length;
+      const zeradas = bancas.filter((b) => b.status === "zerada").length;
 
       return {
-        titulo: data.meta?.titulo || "Gestão Bet 2027",
-        depositosTotal: Number(r26.depositos || 0) + depExtra,
-        saquesTotal: Number(r26.saques || 0) + saqExtra,
-        lucroTotal: Number(r26.lucro_liquido || 0) + lucroExtra,
-        saldoInicialJan,
+        titulo: data.meta?.titulo || "Gestão Bet — Mês Vigente",
+        periodoVigente: data.meta?.periodo_vigente || "Dezembro",
+        depositosTotal,
+        saquesTotal,
+        lucroTotal,
         saldoAtual,
-        periodos: Array.from(porPeriodo.entries()).map(([periodo, v]) => ({ periodo, ...v })),
-        bancas: Array.from(saldoMap.entries()).map(([banca, saldoAtualBanca]) => {
-          const base = bancas.find((x) => x.banca === banca)?.saldo_inicial ?? 0;
-          return { banca, saldoInicial: Number(base), saldoAtual: saldoAtualBanca };
-        })
+        ativas,
+        zeradas,
+        periodos,
+        bancas
       };
     }
 
-    function atualizarSelectBancas(bancasList) {
-      const sel = document.getElementById("movBanca");
-      const atual = sel.value;
-      sel.innerHTML = bancasList.map((b) => `<option value="${b.banca}">${b.banca} (${fmtDecBRL(b.saldoAtual)})</option>`).join("");
-      if (atual && bancasList.some((b) => b.banca === atual)) sel.value = atual;
-      atualizarPreviewCalculo();
-    }
+    function renderizarTabelaBancas() {
+      if (!lastConsolidated) return;
+      const filtro = document.getElementById("filtroStatus").value;
+      const lista = lastConsolidated.bancas.filter((b) => filtro === "todas" || b.status === filtro);
 
-    function atualizarPreviewCalculo() {
-      const banca = document.getElementById("movBanca").value;
-      const tipo = document.getElementById("movTipo").value;
-      const valor = Number(document.getElementById("movValor").value || 0);
-      const label = document.getElementById("labelMovValor");
-      const preview = document.getElementById("previewCalculo");
-      const saldoAtualBanca = currentSaldoMap.get(banca) ?? 0;
-
-      if (tipo === "ajuste_saldo") {
-        label.textContent = "Novo saldo atual (R$)";
-        if (!valor && document.getElementById("movValor").value === "") {
-          preview.textContent = `Saldo atual de ${banca}: ${fmtDecBRL(saldoAtualBanca)}. Digite o novo saldo para calcular a diferença automaticamente.`;
-        } else {
-          const diff = Number((valor - saldoAtualBanca).toFixed(2));
-          const sinal = diff >= 0 ? "+" : "";
-          preview.textContent = `Saldo atual de ${banca}: ${fmtDecBRL(saldoAtualBanca)} → Novo: ${fmtDecBRL(valor)} (lançamento automático de ${sinal}${fmtDecBRL(diff)}).`;
-        }
-      } else {
-        label.textContent = "Valor da movimentação (R$)";
-        preview.textContent = `Saldo atual de ${banca}: ${fmtDecBRL(saldoAtualBanca)}.`;
-      }
+      document.getElementById("tbodyBancas").innerHTML = lista.map((b) => {
+        const isZero = b.status === "zerada";
+        const badgeHtml = isZero
+          ? `<span class="badge badge-zero">Zerada</span>`
+          : `<span class="badge badge-ok">Ativa</span>`;
+        const resClass = b.resultado_mes > 0 ? "pos" : (b.resultado_mes < 0 ? "neg" : "");
+        return `
+          <tr>
+            <td><strong>${b.banca}</strong></td>
+            <td class="center">${badgeHtml}</td>
+            <td class="right">${fmtDecBRL(b.saldo_inicial)}</td>
+            <td class="right">${fmtDecBRL(b.depositos_mes)}</td>
+            <td class="right">${fmtDecBRL(b.saques_mes)}</td>
+            <td class="right ${resClass}">${fmtDecBRL(b.resultado_mes)}</td>
+            <td class="right"><strong>${fmtDecBRL(b.saldo_final)}</strong></td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function renderizar(raw, origemLabel, isFallback) {
-      currentRawData = raw || FALLBACK_DATA;
-      document.getElementById("preSchema").textContent = JSON.stringify(currentRawData, null, 2);
+      document.getElementById("preSchema").textContent = JSON.stringify(raw || FALLBACK_DATA, null, 2);
 
-      const c = consolidarDados(currentRawData);
+      const c = consolidarDados(raw);
+      lastConsolidated = c;
+
       document.getElementById("tituloPainel").textContent = c.titulo;
+      document.getElementById("subtituloPainel").textContent =
+        `Mês vigente: ${c.periodoVigente} • ${c.bancas.length} bancas (${c.ativas} ativas, ${c.zeradas} zeradas)`;
+      document.getElementById("tituloTabelaBancas").textContent =
+        `Bancas — Mês Vigente (${c.periodoVigente})`;
+
+      const tabBancasBtn = document.querySelector('.tab-btn[data-tab="bancas"]');
+      if (tabBancasBtn) tabBancasBtn.textContent = `Bancas — ${c.periodoVigente} (${c.bancas.length})`;
+
       document.getElementById("kpiDepositos").textContent = fmtIntBRL(c.depositosTotal);
       document.getElementById("kpiSaques").textContent = fmtIntBRL(c.saquesTotal);
       document.getElementById("kpiLucro").textContent = fmtIntBRL(c.lucroTotal);
-      document.getElementById("kpiSaldoInicial").textContent = fmtIntBRL(c.saldoInicialJan);
-      document.getElementById("kpiSaldoAtual").textContent = fmtIntBRL(c.saldoAtual);
+      document.getElementById("kpiSaldoAtual").textContent = fmtDecBRL(c.saldoAtual);
+      document.getElementById("kpiCasas").textContent = `${c.ativas} / ${c.zeradas}`;
       document.getElementById("badgeAcumulado").textContent = `Acumulado: ${fmtIntBRL(c.lucroTotal)}`;
 
       const badge = document.getElementById("badgeFonte");
@@ -486,19 +452,11 @@
           <td>${p.periodo}</td>
           <td class="right">${fmtIntBRL(p.depositos)}</td>
           <td class="right">${fmtIntBRL(p.saques)}</td>
-          <td class="right">${fmtIntBRL(p.resultado)}</td>
+          <td class="right ${p.resultado > 0 ? "pos" : (p.resultado < 0 ? "neg" : "")}">${fmtIntBRL(p.resultado)}</td>
         </tr>
       `).join("");
 
-      document.getElementById("tbodyBancas").innerHTML = c.bancas.map((b) => `
-        <tr>
-          <td>${b.banca}</td>
-          <td class="right">${fmtDecBRL(b.saldoInicial)}</td>
-          <td class="right">${fmtDecBRL(b.saldoAtual)}</td>
-        </tr>
-      `).join("");
-
-      atualizarSelectBancas(c.bancas);
+      renderizarTabelaBancas();
 
       const labels = c.periodos.map((p) => p.periodo);
       const deps = c.periodos.map((p) => Math.round(p.depositos));
@@ -571,171 +529,18 @@
       if (ms > 0) pollingTimer = setInterval(carregarExterno, ms);
     }
 
-    function mostrarMsgGitHub(texto, isErro = false) {
-      const box = document.getElementById("msgGitHub");
-      box.textContent = texto;
-      box.classList.remove("hidden");
-      box.style.borderColor = isErro ? "rgba(239,68,68,0.6)" : "rgba(34,197,94,0.6)";
-    }
-
-    function base64EncodeUtf8(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = "";
-      bytes.forEach((b) => (bin += String.fromCharCode(b)));
-      return btoa(bin);
-    }
-
-    function base64DecodeUtf8(b64) {
-      const bin = atob(b64.replace(/\n/g, ""));
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
-    }
-
-    async function salvarNoGitHub() {
-      const owner = document.getElementById("ghOwner").value.trim();
-      const repo = document.getElementById("ghRepo").value.trim();
-      const branch = document.getElementById("ghBranch").value.trim() || "main";
-      const token = document.getElementById("ghToken").value.trim();
-
-      const banca = document.getElementById("movBanca").value;
-      const tipoInput = document.getElementById("movTipo").value;
-      const valorRaw = document.getElementById("movValor").value;
-      const periodo = document.getElementById("movPeriodo").value.trim() || "Jan/2027";
-      const descInput = document.getElementById("movDesc").value.trim();
-
-      if (!token) {
-        mostrarMsgGitHub("Cole seu Fine-grained PAT antes de salvar.", true);
-        return;
-      }
-      if (valorRaw === "" || isNaN(Number(valorRaw))) {
-        mostrarMsgGitHub("Informe um valor numérico válido.", true);
-        return;
-      }
-
-      const btn = document.getElementById("btnSalvarGitHub");
-      btn.disabled = true;
-      mostrarMsgGitHub("Lendo dados.json atual no GitHub...");
-
-      try {
-        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/dados.json`;
-        const headers = {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28"
-        };
-
-        const getResp = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers });
-        if (!getResp.ok) throw new Error(`Falha ao ler dados.json (HTTP ${getResp.status}). Verifique o token e o nome do repositório.`);
-        const fileData = await getResp.json();
-        const jsonAtual = JSON.parse(base64DecodeUtf8(fileData.content));
-
-        if (!Array.isArray(jsonAtual.movimentacoes)) jsonAtual.movimentacoes = [];
-
-        const saldoMapTemp = new Map((jsonAtual.bancas_abertura_jan_2027 || []).map((b) => [b.banca, Number(b.saldo_inicial || 0)]));
-        for (const m of jsonAtual.movimentacoes) {
-          const t = (m.tipo || "").toLowerCase();
-          const v = Number(m.valor || 0);
-          if (!m.banca || !saldoMapTemp.has(m.banca)) continue;
-          if (t === "deposito" || t === "depósito") saldoMapTemp.set(m.banca, saldoMapTemp.get(m.banca) + v);
-          else if (t === "saque") saldoMapTemp.set(m.banca, saldoMapTemp.get(m.banca) - v);
-          else if (t === "lucro" || t === "prejuizo" || t === "resultado") {
-            saldoMapTemp.set(m.banca, saldoMapTemp.get(m.banca) + (t === "prejuizo" ? -Math.abs(v) : v));
-          }
-        }
-
-        const valorNum = Number(valorRaw);
-        let novoLancamento = null;
-
-        if (tipoInput === "ajuste_saldo") {
-          const saldoAtual = saldoMapTemp.get(banca) ?? 0;
-          const diff = Number((valorNum - saldoAtual).toFixed(2));
-          if (diff === 0) throw new Error(`O saldo de ${banca} já é ${fmtDecBRL(saldoAtual)}. Nada a alterar.`);
-          novoLancamento = {
-            periodo,
-            banca,
-            tipo: diff >= 0 ? "lucro" : "prejuizo",
-            valor: Math.abs(diff),
-            descricao: descInput || `Ajuste de saldo para ${fmtDecBRL(valorNum)}`
-          };
-        } else {
-          novoLancamento = {
-            periodo,
-            banca,
-            tipo: tipoInput,
-            valor: Math.abs(valorNum),
-            descricao: descInput || `${tipoInput} via painel`
-          };
-        }
-
-        jsonAtual.movimentacoes.push(novoLancamento);
-        const novoConteudo = JSON.stringify(jsonAtual, null, 2) + "\n";
-
-        mostrarMsgGitHub("Enviando commit para o GitHub...");
-        const putResp = await fetch(apiUrl, {
-          method: "PUT",
-          headers: { ...headers, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: `chore: atualiza ${banca} via painel (${periodo})`,
-            content: base64EncodeUtf8(novoConteudo),
-            sha: fileData.sha,
-            branch
-          })
-        });
-
-        if (!putResp.ok) {
-          const errText = await putResp.text();
-          throw new Error(`Falha no commit (HTTP ${putResp.status}): ${errText}`);
-        }
-
-        renderizar(jsonAtual, "Atualizado e salvo no GitHub", false);
-        document.getElementById("movValor").value = "";
-        document.getElementById("movDesc").value = "";
-        atualizarPreviewCalculo();
-        mostrarMsgGitHub("Commit feito com sucesso! O GitHub Actions vai republicar o painel em ~30 segundos.");
-      } catch (err) {
-        mostrarMsgGitHub(err.message, true);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    // Inicializar campos salvos
-    document.getElementById("ghOwner").value = localStorage.getItem(LS_KEYS.owner) || "claudivancassemiro-ui";
-    document.getElementById("ghRepo").value = localStorage.getItem(LS_KEYS.repo) || "gestao-bancas-2027";
-    document.getElementById("ghBranch").value = localStorage.getItem(LS_KEYS.branch) || "main";
-    document.getElementById("ghToken").value = localStorage.getItem(LS_KEYS.token) || "";
-
-    document.getElementById("btnSalvarToken").addEventListener("click", () => {
-      localStorage.setItem(LS_KEYS.owner, document.getElementById("ghOwner").value.trim());
-      localStorage.setItem(LS_KEYS.repo, document.getElementById("ghRepo").value.trim());
-      localStorage.setItem(LS_KEYS.branch, document.getElementById("ghBranch").value.trim());
-      localStorage.setItem(LS_KEYS.token, document.getElementById("ghToken").value.trim());
-      mostrarMsgGitHub("Configuração e token salvos apenas neste navegador.");
-    });
-
-    document.getElementById("btnLimparToken").addEventListener("click", () => {
-      localStorage.removeItem(LS_KEYS.token);
-      document.getElementById("ghToken").value = "";
-      mostrarMsgGitHub("Token removido deste navegador.");
-    });
-
-    document.getElementById("movBanca").addEventListener("change", atualizarPreviewCalculo);
-    document.getElementById("movTipo").addEventListener("change", atualizarPreviewCalculo);
-    document.getElementById("movValor").addEventListener("input", atualizarPreviewCalculo);
-    document.getElementById("btnSalvarGitHub").addEventListener("click", salvarNoGitHub);
-
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const tab = btn.dataset.tab;
-        ["mensal", "bancas", "atualizar", "schema"].forEach((id) => {
+        ["mensal", "bancas", "schema"].forEach((id) => {
           document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tab);
         });
       });
     });
 
+    document.getElementById("filtroStatus").addEventListener("change", renderizarTabelaBancas);
     document.getElementById("btnRecarregar").addEventListener("click", carregarExterno);
     document.getElementById("selectPolling").addEventListener("change", configurarPolling);
     document.getElementById("inputJsonLocal").addEventListener("change", async (e) => {
