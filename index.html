@@ -72,6 +72,7 @@
     .pos { color: #7dd3b0; }
     .neg { color: #e598a3; }
     .hidden { display: none; }
+    .err-note { margin-bottom: 14px; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(201, 91, 107, 0.5); background: rgba(201, 91, 107, 0.12); color: #f5c2c9; font-size: 0.86rem; }
   </style>
 </head>
 <body>
@@ -99,6 +100,8 @@
       <button class="tab-btn active" data-tab="mensal" type="button">Movimentação Mensal</button>
       <button class="tab-btn" data-tab="bancas" type="button">Bancas (17)</button>
     </div>
+
+    <div id="avisoErro" class="err-note hidden"></div>
 
     <section id="tab-mensal">
       <div class="grid-kpis">
@@ -248,6 +251,18 @@
       const fmtInt = (v) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(Math.round(num(v)));
       const fmtDec = (v) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num(v));
 
+      function mostrarErro(msg) {
+        const el = document.getElementById("avisoErro");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+
+      function limparErro() {
+        const el = document.getElementById("avisoErro");
+        if (el) el.classList.add("hidden");
+      }
+
       function normPeriodo(raw, fallbackAno) {
         const s = String(raw || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         const m = s.match(/20\d{2}/);
@@ -291,8 +306,9 @@
         const vigList = DADOS.bancasPorChave[DADOS.vigChave] || DADOS.bancasPorChave["2026-Dezembro"] || [];
         if (chave === "__TODOS__") {
           const map = new Map();
-          const chavesHistorico = Object.keys(DADOS.bancasPorChave).filter((k) => k !== DADOS.vigChave);
-          const fontes = chavesHistorico.length ? chavesHistorico : [DADOS.vigChave];
+          const chaves = Object.keys(DADOS.bancasPorChave);
+          const temHistoricoCompleto = chaves.includes("2026-Outubro") && chaves.includes("2026-Novembro") && chaves.includes(DADOS.vigChave);
+          const fontes = temHistoricoCompleto ? chaves : [DADOS.vigChave];
 
           for (const k of fontes) {
             for (const b of DADOS.bancasPorChave[k] || []) {
@@ -309,21 +325,7 @@
             if (!map.has(b.banca)) {
               map.set(b.banca, { banca: b.banca, saldo_inicial: 0, depositos_mes: 0, saques_mes: 0, resultado_mes: 0, saldo_final: 0 });
             }
-            const e = map.get(b.banca);
-            e.saldo_final = num(b.saldo_final);
-            if (!chavesHistorico.some((k) => (DADOS.bancasPorChave[k] || []).some((x) => x.banca === b.banca))) {
-              e.depositos_mes = round2(e.depositos_mes + num(b.depositos_mes));
-              e.saques_mes = round2(e.saques_mes + num(b.saques_mes));
-              e.resultado_mes = round2(e.resultado_mes + num(b.resultado_mes));
-            } else {
-              const vigKey = DADOS.vigChave;
-              const jaSomouVig = fontes.includes(vigKey);
-              if (!jaSomouVig) {
-                e.depositos_mes = round2(e.depositos_mes + num(b.depositos_mes));
-                e.saques_mes = round2(e.saques_mes + num(b.saques_mes));
-                e.resultado_mes = round2(e.resultado_mes + num(b.resultado_mes));
-              }
-            }
+            map.get(b.banca).saldo_final = num(b.saldo_final);
           }
           return Array.from(map.values())
             .map((b) => ({ ...b, status: b.saldo_final > 0.004 ? "ativa" : "zerada" }))
@@ -350,7 +352,7 @@
         const gW = pW / Math.max(1, periodos.length);
         const bW = Math.min(44, (gW - 36) / 3);
         const gap = Math.max(5, bW * 0.16);
-        let svg = `<svg xmlns="http://www.w3.org/2000/svg" class="svg-chart" viewBox="0 0 ${W}${H}">`;
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" class="svg-chart" viewBox="0 0 ${W} ${H}">`;
         for (let i = 0; i <= 4; i++) {
           const v = (maxV * i) / 4, y = pT + pH - (v / maxV) * pH;
           svg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="rgba(148,163,184,0.12)" /><text x="${pL - 8}" y="${y + 4}" fill="#8c9aad" font-size="11" text-anchor="end">${fmtInt(v)}</text>`;
@@ -381,7 +383,7 @@
         const W = 620, H = 275, pL = 62, pR = 16, pT = 38, pB = 34, pW = W - pL - pR, pH = H - pT - pB;
         const maxV = Math.max(100, ...series.map((s) => Math.abs(s.val)));
         const gW = pW / Math.max(1, series.length), bW = Math.min(84, gW * 0.56);
-        let svg = `<svg xmlns="http://www.w3.org/2000/svg" class="svg-chart" viewBox="0 0 ${W}${H}">`;
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" class="svg-chart" viewBox="0 0 ${W} ${H}">`;
         for (let i = 0; i <= 4; i++) {
           const v = (maxV * i) / 4, y = pT + pH - (v / maxV) * pH;
           svg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="rgba(148,163,184,0.12)" /><text x="${pL - 8}" y="${y + 4}" fill="#8c9aad" font-size="11" text-anchor="end">${fmtInt(v)}</text>`;
@@ -398,7 +400,7 @@
       function drawBancasSaldo(lista) {
         const W = 580, rH = 28, pL = 128, pR = 96, H = Math.max(180, lista.length * rH + 20), pW = W - pL - pR;
         const maxV = Math.max(50, ...lista.map((b) => Math.max(0, b.saldo_final)));
-        let svg = `<svg xmlns="http://www.w3.org/2000/svg" class="svg-chart" viewBox="0 0 ${W}${H}">`;
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" class="svg-chart" viewBox="0 0 ${W} ${H}">`;
         lista.forEach((b, i) => {
           const y = 8 + i * rH, w = Math.max(0, (b.saldo_final / maxV) * pW);
           svg += `<text x="${pL - 10}" y="${y + 17}" fill="#e6edf5" font-size="11" text-anchor="end">${esc(b.banca)}</text><rect x="${pL}" y="${y + 5}" width="${w}" height="17" rx="3" fill="${C.saldo}" /><text x="${pL + w + 7}" y="${y + 17}" fill="#e6edf5" font-size="11" font-weight="600">${fmtDec(b.saldo_final)}</text>`;
@@ -411,4 +413,101 @@
         const W = 600, rH = 28, pL = 132, pR = 104, H = Math.max(180, ord.length * rH + 20), pW = W - pL - pR;
         const minV = Math.min(-10, ...ord.map((b) => b.resultado_mes)), maxV = Math.max(10, ...ord.map((b) => b.resultado_mes));
         const zeroX = pL + ((0 - minV) / Math.max(1, maxV - minV)) * pW;
-        let svg = `<svg xmlns="http://www.w3.org/2000/svg" class="svg-chart" viewBox="0 0 ${W}${H}"><line x
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" class="svg-chart" viewBox="0 0 ${W} ${H}"><line x1="${zeroX}" y1="8" x2="${zeroX}" y2="${H - 12}" stroke="rgba(226,232,240,0.3)" />`;
+        ord.forEach((b, i) => {
+          const y = 8 + i * rH, v = b.resultado_mes, isNeg = v < 0, w = (Math.abs(v) / Math.max(1, maxV - minV)) * pW, x = isNeg ? zeroX - w : zeroX;
+          const col = v > 0 ? C.pos : (v < 0 ? C.neg : C.zero);
+          svg += `<text x="${pL - 10}" y="${y + 17}" fill="#e6edf5" font-size="11" text-anchor="end">${esc(b.banca)}</text><rect x="${x}" y="${y + 5}" width="${Math.max(1.5, w)}" height="17" rx="3" fill="${col}" />`;
+          svg += isNeg
+            ? `<text x="${zeroX + 8}" y="${y + 17}" fill="#e598a3" font-size="11" font-weight="600">${fmtDec(v)}</text>`
+            : `<text x="${x + w + 7}" y="${y + 17}" fill="${v > 0 ? "#7dd3b0" : "#cbd5e1"}" font-size="11" font-weight="600">${fmtDec(v)}</text>`;
+        });
+        document.getElementById("svgBancasResultado").innerHTML = svg + `</svg>`;
+      }
+
+      function renderBancas() {
+        const filtro = document.getElementById("filtroStatus").value;
+        const ano = document.getElementById("seletorAno").value;
+        const per = document.getElementById("seletorPeriodo").value;
+        const chaveTab = (ano === "__TODOS_ANOS__" ? "2026" : ano) + "-" + (per === "__TODOS__" ? "Dezembro" : per);
+        const listaTab = getBancas(chaveTab).filter((b) => filtro === "todas" || b.status === filtro);
+        document.getElementById("tbodyBancas").innerHTML = listaTab.map((b) => {
+          const z = b.status === "zerada";
+          return `<tr><td><strong>${esc(b.banca)}</strong></td><td class="center"><span class="badge ${z ? "badge-zero" : "badge-ok"}">${z ? "Zerada" : "Ativa"}</span></td><td class="right">${fmtDec(b.saldo_inicial)}</td><td class="right">${fmtDec(b.depositos_mes)}</td><td class="right">${fmtDec(b.saques_mes)}</td><td class="right ${b.resultado_mes > 0 ? "pos" : (b.resultado_mes < 0 ? "neg" : "")}">${fmtDec(b.resultado_mes)}</td><td class="right"><strong>${fmtDec(b.saldo_final)}</strong></td></tr>`;
+        }).join("");
+        const gs = document.getElementById("periodoGrafSaldo").value;
+        const gr = document.getElementById("periodoGrafResultado").value;
+        drawBancasSaldo(getBancas(gs).filter((b) => filtro === "todas" || b.status === filtro));
+        drawBancasResultado(getBancas(gr).filter((b) => filtro === "todas" || b.status === filtro));
+      }
+
+      function render() {
+        try {
+          const ano = document.getElementById("seletorAno").value;
+          const per = document.getElementById("seletorPeriodo").value;
+          const resumoAno = ano === "__TODOS_ANOS__" ? DADOS.resumo : DADOS.resumo.filter((r) => String(r.ano) === ano);
+          const resumoPer = per === "__TODOS__" ? resumoAno : resumoAno.filter((r) => r.periodo === per);
+          const bancasVig = getBancas(DADOS.vigChave);
+
+          const dep = resumoPer.reduce((s, r) => s + r.depositos, 0);
+          const saq = resumoPer.reduce((s, r) => s + r.saques, 0);
+          const res = resumoPer.reduce((s, r) => s + r.resultado, 0);
+          const acc = resumoAno.reduce((s, r) => s + r.resultado, 0);
+          const saldo = bancasVig.reduce((s, b) => s + b.saldo_final, 0);
+          const ativas = bancasVig.filter((b) => b.status === "ativa").length;
+
+          document.getElementById("subtituloPainel").textContent = `Ano: ${ano === "__TODOS_ANOS__" ? "Todos" : ano} • Período: ${per === "__TODOS__" ? "Todos" : per} • ${bancasVig.length} bancas`;
+          document.getElementById("labelKpiSaldo").textContent = `Saldo Consolidado (${per === "__TODOS__" ? "Todos" : per.slice(0, 3)})`;
+          document.getElementById("labelKpiLucro").textContent = per === "__TODOS__" ? "Lucro Acumulado" : `Resultado (${per})`;
+          document.getElementById("labelKpiDep").textContent = `Depósitos (${per === "__TODOS__" ? "Todos" : per})`;
+          document.getElementById("labelKpiSaq").textContent = `Saques (${per === "__TODOS__" ? "Todos" : per})`;
+          document.getElementById("kpiSaldoAtual").textContent = fmtDec(saldo);
+          document.getElementById("kpiLucro").textContent = fmtInt(res);
+          document.getElementById("kpiDepositos").textContent = fmtInt(dep);
+          document.getElementById("kpiSaques").textContent = fmtInt(saq);
+          document.getElementById("kpiCasas").textContent = `${ativas} / ${bancasVig.length - ativas}`;
+          document.getElementById("badgeAcumulado").textContent = `Acumulado: ${fmtInt(acc)}`;
+
+          document.getElementById("tbodyMensal").innerHTML = resumoAno.map((r) => `<tr style="${per !== "__TODOS__" && r.periodo === per ? "background:rgba(79,124,172,0.1);" : ""}"><td>${esc(r.ano)}</td><td><strong>${esc(r.periodo)}</strong></td><td class="right">${fmtInt(r.depositos)}</td><td class="right">${fmtInt(r.saques)}</td><td class="right ${r.resultado > 0 ? "pos" : (r.resultado < 0 ? "neg" : "")}">${fmtInt(r.resultado)}</td></tr>`).join("");
+
+          drawMensal(resumoAno);
+          drawAcumulado(resumoAno);
+          if (!document.getElementById("tab-bancas").classList.contains("hidden")) renderBancas();
+        } catch (err) {
+          mostrarErro("Erro ao renderizar o painel: " + (err && err.message ? err.message : err));
+        }
+      }
+
+      document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => {
+        const tab = b.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((x) => x.classList.toggle("active", x.dataset.tab === tab));
+        ["mensal", "bancas"].forEach((id) => document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab));
+        if (tab === "bancas") renderBancas();
+      }));
+
+      ["seletorAno", "seletorPeriodo"].forEach((id) => document.getElementById(id).addEventListener("change", render));
+      ["periodoGrafSaldo", "periodoGrafResultado", "filtroStatus"].forEach((id) => document.getElementById(id).addEventListener("change", renderBancas));
+
+      function carregarDados() {
+        fetch("./dados.json?t=" + Date.now(), { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
+          .then((j) => {
+            if (j) {
+              limparErro();
+              aplicarJsonExterno(j);
+              render();
+            }
+          })
+          .catch((err) => {
+            mostrarErro("Não foi possível ler dados.json (" + err.message + "). A exibir dados locais.");
+            render();
+          });
+      }
+
+      render();
+      carregarDados();
+      setInterval(carregarDados, 30000);
+    })();
+  </script>
+</body>
+</html>
