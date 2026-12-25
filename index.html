@@ -41,6 +41,7 @@
       background: var(--accent-2); color: #052e16; border-color: var(--accent-2);
       font-weight: 700;
     }
+    button.primary:disabled { opacity: 0.6; cursor: not-allowed; }
     select, input[type="number"], input[type="text"], input[type="password"] {
       background: var(--panel); color: var(--text); border: 1px solid var(--border);
       padding: 9px 11px; border-radius: 8px; font-size: 0.9rem; width: 100%;
@@ -238,6 +239,7 @@
       const MESES = { jan: "Janeiro", janeiro: "Janeiro", fev: "Fevereiro", fevereiro: "Fevereiro", mar: "Março", marco: "Março", abr: "Abril", abril: "Abril", mai: "Maio", maio: "Maio", jun: "Junho", junho: "Junho", jul: "Julho", julho: "Julho", ago: "Agosto", agosto: "Agosto", set: "Setembro", setembro: "Setembro", out: "Outubro", outubro: "Outubro", nov: "Novembro", novembro: "Novembro", dez: "Dezembro", dezembro: "Dezembro" };
 
       const DADOS = {
+        vigChave: "2026-Dezembro",
         resumo: [
           { ano: 2026, periodo: "Outubro", chave: "2026-Outubro", depositos: 835, saques: 851.44, resultado: 206.1 },
           { ano: 2026, periodo: "Novembro", chave: "2026-Novembro", depositos: 2515, saques: 1785.98, resultado: 635.4 },
@@ -275,7 +277,15 @@
         }
       };
 
-      const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+      const num = (v) => {
+        if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+        if (typeof v === "string") {
+          const t = v.trim().replace(/[R$\s]/g, "");
+          const n = t.includes(",") && !t.includes(".") ? Number(t.replace(",", ".")) : Number(t.replace(/\./g, "").replace(",", "."));
+          return Number.isFinite(n) ? n : 0;
+        }
+        return 0;
+      };
       const round2 = (n) => Number(num(n).toFixed(2));
       const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
       const fmtInt = (v) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(Math.round(num(v)));
@@ -293,21 +303,23 @@
       function aplicarJsonExterno(json) {
         if (!json || typeof json !== "object") return;
         const vigAno = Number((json.meta && json.meta.ano_vigente) || 2026);
-        if (Array.isArray(json.resumo_mensal) && json.resumo_mensal.length) {
+        const listaResumo = json.resumo_mensal || json.resumo || json.periodos;
+        if (Array.isArray(listaResumo) && listaResumo.length) {
           const map = new Map();
-          for (const r of json.resumo_mensal) {
+          for (const r of listaResumo) {
             if (!r) continue;
-            const p = normPeriodo(r.periodo, r.ano || vigAno);
+            const p = normPeriodo(r.periodo || r.mes || r.nome, r.ano || vigAno);
             if (!map.has(p.chave)) map.set(p.chave, { ano: p.ano, periodo: p.mes, chave: p.chave, depositos: 0, saques: 0, resultado: 0 });
             const e = map.get(p.chave);
-            e.depositos = round2(e.depositos + num(r.depositos));
-            e.saques = round2(e.saques + num(r.saques));
-            e.resultado = round2(e.resultado + num(r.resultado));
+            e.depositos = round2(e.depositos + num(r.depositos ?? r.depositos_mes));
+            e.saques = round2(e.saques + num(r.saques ?? r.saques_mes));
+            e.resultado = round2(e.resultado + num(r.resultado ?? r.resultado_mes));
           }
           if (map.size) DADOS.resumo = Array.from(map.values());
         }
         const vigMes = normPeriodo((json.meta && json.meta.periodo_vigente) || "Dezembro", vigAno).mes;
         const vigChave = vigAno + "-" + vigMes;
+        DADOS.vigChave = vigChave;
         if (Array.isArray(json.bancas_vigentes) && json.bancas_vigentes.length) {
           DADOS.bancasPorChave[vigChave] = json.bancas_vigentes;
         }
@@ -319,7 +331,7 @@
       }
 
       function getBancas(chave) {
-        const vigList = DADOS.bancasPorChave["2026-Dezembro"] || [];
+        const vigList = DADOS.bancasPorChave[DADOS.vigChave] || DADOS.bancasPorChave["2026-Dezembro"] || [];
         if (chave === "__TODOS__") {
           const map = new Map();
           for (const arr of Object.values(DADOS.bancasPorChave)) {
@@ -429,7 +441,7 @@
         const per = document.getElementById("seletorPeriodo").value;
         const resumoAno = ano === "__TODOS_ANOS__" ? DADOS.resumo : DADOS.resumo.filter((r) => String(r.ano) === ano);
         const resumoPer = per === "__TODOS__" ? resumoAno : resumoAno.filter((r) => r.periodo === per);
-        const bancasVig = getBancas("2026-Dezembro");
+        const bancasVig = getBancas(DADOS.vigChave);
 
         const dep = resumoPer.reduce((s, r) => s + r.depositos, 0);
         const saq = resumoPer.reduce((s, r) => s + r.saques, 0);
@@ -451,7 +463,10 @@
         document.getElementById("badgeAcumulado").textContent = `Acumulado: ${fmtInt(acc)}`;
 
         document.getElementById("tbodyMensal").innerHTML = resumoAno.map((r) => `<tr style="${per !== "__TODOS__" && r.periodo === per ? "background:rgba(56,189,248,0.08);" : ""}"><td>${esc(r.ano)}</td><td><strong>${esc(r.periodo)}</strong></td><td class="right">${fmtInt(r.depositos)}</td><td class="right">${fmtInt(r.saques)}</td><td class="right ${r.resultado > 0 ? "pos" : (r.resultado < 0 ? "neg" : "")}">${fmtInt(r.resultado)}</td></tr>`).join("");
-        document.getElementById("movBanca").innerHTML = bancasVig.map((b) => `<option value="${esc(b.banca)}">${esc(b.banca)}</option>`).join("");
+        const movSel = document.getElementById("movBanca");
+        const prevBanca = movSel.value;
+        movSel.innerHTML = bancasVig.map((b) => `<option value="${esc(b.banca)}">${esc(b.banca)}</option>`).join("");
+        if (prevBanca && bancasVig.some((b) => b.banca === prevBanca)) movSel.value = prevBanca;
 
         try { drawMensal(resumoAno); } catch (e) {}
         try { drawAcumulado(resumoAno); } catch (e) {}
@@ -484,12 +499,25 @@
       });
 
       document.getElementById("btnSalvarGitHub").addEventListener("click", async () => {
-        const owner = document.getElementById("ghOwner").value.trim(), repo = document.getElementById("ghRepo").value.trim(), branch = document.getElementById("ghBranch").value.trim() || "main", token = document.getElementById("ghToken").value.trim();
+        const owner = document.getElementById("ghOwner").value.trim();
+        const repo = document.getElementById("ghRepo").value.trim();
+        const branch = document.getElementById("ghBranch").value.trim() || "main";
+        const token = document.getElementById("ghToken").value.trim();
         const banca = document.getElementById("movNovaBanca").value.trim() || document.getElementById("movBanca").value;
-        const tipo = document.getElementById("movTipo").value, val = num(document.getElementById("movValor").value);
+        const tipo = document.getElementById("movTipo").value;
+        const valorRaw = document.getElementById("movValor").value;
+        const val = num(valorRaw);
         const p = normPeriodo(document.getElementById("movPeriodo").value, document.getElementById("movAno").value);
-        const msg = document.getElementById("msgGitHub"); msg.classList.remove("hidden");
+        const desc = document.getElementById("movDesc").value.trim();
+        const msg = document.getElementById("msgGitHub");
+        msg.classList.remove("hidden");
+
         if (!token) { msg.textContent = "Cole o PAT antes de salvar."; return; }
+        if (valorRaw === "" || Number.isNaN(Number(valorRaw))) { msg.textContent = "Informe um valor válido."; return; }
+
+        const btn = document.getElementById("btnSalvarGitHub");
+        btn.disabled = true;
+        msg.textContent = "Salvando no GitHub...";
         try {
           const url = `https://api.github.com/repos/${owner}/${repo}/contents/dados.json`;
           const hdr = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
@@ -498,27 +526,76 @@
           const f = await r.json();
           const bytes = Uint8Array.from(atob(f.content.replace(/\n/g, "")), (c) => c.charCodeAt(0));
           const json = JSON.parse(new TextDecoder().decode(bytes));
-          json.resumo_mensal = json.resumo_mensal || [];
+
+          json.resumo_mensal = Array.isArray(json.resumo_mensal) ? json.resumo_mensal : [];
+          json.bancas_vigentes = Array.isArray(json.bancas_vigentes) ? json.bancas_vigentes : [];
+          json.historico_bancas = json.historico_bancas && typeof json.historico_bancas === "object" ? json.historico_bancas : {};
+          json.movimentacoes = Array.isArray(json.movimentacoes) ? json.movimentacoes : [];
+
           let po = json.resumo_mensal.find((x) => normPeriodo(x.periodo, x.ano).chave === p.chave);
           if (!po) { po = { ano: p.ano, periodo: p.mes, depositos: 0, saques: 0, resultado: 0 }; json.resumo_mensal.push(po); }
-          if (tipo === "deposito") po.depositos = round2(po.depositos + val);
-          else if (tipo === "saque") po.saques = round2(po.saques + val);
-          else if (tipo === "lucro") po.resultado = round2(po.resultado + val);
-          else if (tipo === "prejuizo") po.resultado = round2(po.resultado - val);
+
+          let bObj = json.bancas_vigentes.find((x) => x.banca === banca);
+          if (!bObj) { bObj = { banca, saldo_inicial: 0, depositos_mes: 0, saques_mes: 0, saldo_final: 0, resultado_mes: 0 }; json.bancas_vigentes.push(bObj); }
+
+          if (tipo === "deposito") {
+            bObj.depositos_mes = round2(num(bObj.depositos_mes) + val);
+            bObj.saldo_final = round2(num(bObj.saldo_final) + val);
+            po.depositos = round2(num(po.depositos) + val);
+          } else if (tipo === "saque") {
+            bObj.saques_mes = round2(num(bObj.saques_mes) + val);
+            bObj.saldo_final = round2(num(bObj.saldo_final) - val);
+            po.saques = round2(num(po.saques) + val);
+          } else if (tipo === "lucro") {
+            bObj.resultado_mes = round2(num(bObj.resultado_mes) + val);
+            bObj.saldo_final = round2(num(bObj.saldo_final) + val);
+            po.resultado = round2(num(po.resultado) + val);
+          } else if (tipo === "prejuizo") {
+            bObj.resultado_mes = round2(num(bObj.resultado_mes) - val);
+            bObj.saldo_final = round2(num(bObj.saldo_final) - val);
+            po.resultado = round2(num(po.resultado) - val);
+          } else if (tipo === "ajuste_saldo") {
+            const diff = round2(val - num(bObj.saldo_final));
+            bObj.saldo_final = round2(val);
+            bObj.resultado_mes = round2(num(bObj.resultado_mes) + diff);
+            po.resultado = round2(num(po.resultado) + diff);
+          }
+
+          json.historico_bancas[p.chave] = json.bancas_vigentes.map((x) => ({ ...x }));
+          json.movimentacoes.push({ ano: p.ano, periodo: p.mes, banca, tipo, valor: val, descricao: desc || "Atualização via painel" });
+
           const out = new TextEncoder().encode(JSON.stringify(json, null, 2) + "\n");
           let bin = ""; out.forEach((b) => (bin += String.fromCharCode(b)));
-          const put = await fetch(url, { method: "PUT", headers: { ...hdr, "Content-Type": "application/json" }, body: JSON.stringify({ message: `chore: ${banca} (${tipo}) ${p.mes}/${p.ano}`, content: btoa(bin), sha: f.sha, branch }) });
+          const put = await fetch(url, {
+            method: "PUT",
+            headers: { ...hdr, "Content-Type": "application/json" },
+            body: JSON.stringify({ message: `chore: ${banca} (${tipo}) ${p.mes}/${p.ano}`, content: btoa(bin), sha: f.sha, branch })
+          });
           if (!put.ok) throw new Error("Commit HTTP " + put.status);
-          aplicarJsonExterno(json); render();
-          msg.textContent = "Commit concluído! Aguarde ~30s.";
-        } catch (err) { msg.textContent = "Erro: " + err.message; }
+
+          aplicarJsonExterno(json);
+          render();
+          document.getElementById("movValor").value = "";
+          document.getElementById("movNovaBanca").value = "";
+          document.getElementById("movDesc").value = "";
+          msg.textContent = "Commit concluído! Aguarde ~30s para o GitHub Pages publicar.";
+        } catch (err) {
+          msg.textContent = "Erro: " + err.message;
+        } finally {
+          btn.disabled = false;
+        }
       });
 
+      function carregarDados() {
+        fetch("./dados.json?t=" + Date.now(), { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j) => { if (j) { aplicarJsonExterno(j); render(); } })
+          .catch(() => {});
+      }
+
       render();
-      fetch("./dados.json?t=" + Date.now(), { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((j) => { if (j) { aplicarJsonExterno(j); render(); } })
-        .catch(() => {});
+      carregarDados();
+      setInterval(carregarDados, 30000);
     })();
   </script>
 </body>
