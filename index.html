@@ -37,9 +37,17 @@
       padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
     }
     button:hover { border-color: var(--accent); }
-    select {
+    button.primary {
+      background: var(--accent-2); color: #f8fafc; border-color: var(--accent-2);
+      font-weight: 600;
+    }
+    select, textarea, input[type="file"] {
       background: var(--panel); color: var(--text); border: 1px solid var(--border);
       padding: 8px 11px; border-radius: 8px; font-size: 0.88rem;
+    }
+    textarea {
+      width: 100%; min-height: 240px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem; line-height: 1.45; resize: vertical;
     }
     .header-filters select, #filtroStatus, .chart-period-select { width: auto; min-width: 150px; }
     .chart-header {
@@ -72,6 +80,8 @@
     .pos { color: #7dd3b0; }
     .neg { color: #e598a3; }
     .hidden { display: none; }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+    .msg-box { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 0.86rem; border: 1px solid var(--border); background: var(--panel-2); }
     .err-note { margin-bottom: 14px; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(201, 91, 107, 0.5); background: rgba(201, 91, 107, 0.12); color: #f5c2c9; font-size: 0.86rem; }
   </style>
 </head>
@@ -99,6 +109,7 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="mensal" type="button">Movimentação Mensal</button>
       <button class="tab-btn" data-tab="bancas" type="button">Bancas (17)</button>
+      <button class="tab-btn" data-tab="importar" type="button">Importar JSON</button>
     </div>
 
     <div id="avisoErro" class="err-note hidden"></div>
@@ -184,10 +195,28 @@
         </table>
       </div>
     </section>
+
+    <section id="tab-importar" class="hidden">
+      <div class="card">
+        <strong>Importar dados.json direto no gerenciador</strong>
+        <div class="subtitle" style="margin-bottom:12px;">
+          Selecione um arquivo <code>.json</code> ou cole o conteúdo abaixo. O painel aplica na hora e salva uma cópia local neste navegador (não faz commit no GitHub).
+        </div>
+        <input id="fileJson" type="file" accept=".json,application/json" style="margin-bottom:12px;" />
+        <textarea id="txtJson" placeholder='{"meta":{"ano_vigente":2026,"periodo_vigente":"Dezembro"},"resumo_mensal":[],"bancas_vigentes":[]}'></textarea>
+        <div class="actions-row">
+          <button id="btnAplicarJson" class="primary" type="button">Aplicar JSON</button>
+          <button id="btnLimparOverride" type="button">Limpar override local (usar ./dados.json)</button>
+          <button id="btnBaixarJson" type="button">Baixar JSON atual</button>
+        </div>
+        <div id="msgImportar" class="msg-box hidden"></div>
+      </div>
+    </section>
   </div>
 
   <script>
     (function () {
+      const LS_JSON = "gb2027_dados_json_override";
       const C = {
         dep: "#4f7cac",
         saq: "#c48b3f",
@@ -205,6 +234,8 @@
         set: "Setembro", setembro: "Setembro", out: "Outubro", outubro: "Outubro",
         nov: "Novembro", novembro: "Novembro", dez: "Dezembro", dezembro: "Dezembro"
       };
+
+      let ultimoJsonBruto = null;
 
       const DADOS = {
         vigChave: "2026-Dezembro",
@@ -263,6 +294,12 @@
         if (el) el.classList.add("hidden");
       }
 
+      function setMsgImportar(texto) {
+        const el = document.getElementById("msgImportar");
+        el.textContent = texto;
+        el.classList.remove("hidden");
+      }
+
       function normPeriodo(raw, fallbackAno) {
         const s = String(raw || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         const m = s.match(/20\d{2}/);
@@ -274,6 +311,7 @@
 
       function aplicarJsonExterno(json) {
         if (!json || typeof json !== "object") return;
+        ultimoJsonBruto = json;
         const vigAno = Number((json.meta && json.meta.ano_vigente) || 2026);
         const listaResumo = json.resumo_mensal || json.resumo || json.periodos;
         if (Array.isArray(listaResumo) && listaResumo.length) {
@@ -303,63 +341,58 @@
       }
 
       function getBancas(chave) {
-  const vigList = DADOS.bancasPorChave[DADOS.vigChave] || DADOS.bancasPorChave["2026-Dezembro"] || [];
-  if (chave === "__TODOS__") {
-    const map = new Map();
-    const mesesOrdenados = ["2026-Outubro", "2026-Novembro", DADOS.vigChave]
-      .filter((k, i, arr) => arr.indexOf(k) === i && Array.isArray(DADOS.bancasPorChave[k]));
-
-    // 1. Base com todas as bancas vigentes (para não sumir quem só teve movimento em Dezembro)
-    for (const b of vigList) {
-      map.set(b.banca, {
-        banca: b.banca,
-        saldo_inicial: num(b.saldo_inicial),
-        depositos_mes: 0,
-        saques_mes: 0,
-        resultado_mes: 0,
-        saldo_final: num(b.saldo_final)
-      });
-    }
-
-    // 2. Soma cada mês UMA única vez no histórico
-    for (const k of mesesOrdenados) {
-      for (const b of DADOS.bancasPorChave[k] || []) {
-        if (!map.has(b.banca)) {
-          map.set(b.banca, {
+        const vigList = DADOS.bancasPorChave[DADOS.vigChave] || DADOS.bancasPorChave["2026-Dezembro"] || [];
+        if (chave === "__TODOS__") {
+          const map = new Map();
+          for (const b of vigList) {
+            map.set(b.banca, {
+              banca: b.banca,
+              saldo_inicial: num(b.saldo_inicial),
+              depositos_mes: 0,
+              saques_mes: 0,
+              resultado_mes: 0,
+              saldo_final: num(b.saldo_final)
+            });
+          }
+          const mesesOrdenados = ["2026-Outubro", "2026-Novembro", DADOS.vigChave]
+            .filter((k, i, arr) => arr.indexOf(k) === i && Array.isArray(DADOS.bancasPorChave[k]));
+          for (const k of mesesOrdenados) {
+            for (const b of DADOS.bancasPorChave[k] || []) {
+              if (!map.has(b.banca)) {
+                map.set(b.banca, {
+                  banca: b.banca,
+                  saldo_inicial: num(b.saldo_inicial),
+                  depositos_mes: 0,
+                  saques_mes: 0,
+                  resultado_mes: 0,
+                  saldo_final: 0
+                });
+              }
+              const e = map.get(b.banca);
+              e.depositos_mes = round2(e.depositos_mes + num(b.depositos_mes));
+              e.saques_mes = round2(e.saques_mes + num(b.saques_mes));
+              e.resultado_mes = round2(e.resultado_mes + num(b.resultado_mes));
+            }
+          }
+          return Array.from(map.values())
+            .map((b) => ({ ...b, status: b.saldo_final > 0.004 ? "ativa" : "zerada" }))
+            .sort((a, b) => b.resultado_mes - a.resultado_mes);
+        }
+        const base = DADOS.bancasPorChave[chave] || vigList;
+        return base.map((b) => {
+          const sf = num(b.saldo_final);
+          return {
             banca: b.banca,
             saldo_inicial: num(b.saldo_inicial),
-            depositos_mes: 0,
-            saques_mes: 0,
-            resultado_mes: 0,
-            saldo_final: 0
-          });
-        }
-        const e = map.get(b.banca);
-        e.depositos_mes = round2(e.depositos_mes + num(b.depositos_mes));
-        e.saques_mes = round2(e.saques_mes + num(b.saques_mes));
-        e.resultado_mes = round2(e.resultado_mes + num(b.resultado_mes));
+            depositos_mes: num(b.depositos_mes),
+            saques_mes: num(b.saques_mes),
+            resultado_mes: num(b.resultado_mes),
+            saldo_final: sf,
+            status: sf > 0.004 ? "ativa" : "zerada"
+          };
+        }).sort((a, b) => b.saldo_final - a.saldo_final);
       }
-    }
 
-    return Array.from(map.values())
-      .map((b) => ({ ...b, status: b.saldo_final > 0.004 ? "ativa" : "zerada" }))
-      .sort((a, b) => b.resultado_mes - a.resultado_mes);
-  }
-
-  const base = DADOS.bancasPorChave[chave] || vigList;
-  return base.map((b) => {
-    const sf = num(b.saldo_final);
-    return {
-      banca: b.banca,
-      saldo_inicial: num(b.saldo_inicial),
-      depositos_mes: num(b.depositos_mes),
-      saques_mes: num(b.saques_mes),
-      resultado_mes: num(b.resultado_mes),
-      saldo_final: sf,
-      status: sf > 0.004 ? "ativa" : "zerada"
-    };
-  }).sort((a, b) => b.saldo_final - a.saldo_final);
-}
       function drawMensal(periodos) {
         const W = 640, H = 275, pL = 62, pR = 16, pT = 38, pB = 34, pW = W - pL - pR, pH = H - pT - pB;
         const maxV = Math.max(100, ...periodos.flatMap((p) => [Math.abs(p.depositos), Math.abs(p.saques), Math.abs(p.resultado)]));
@@ -495,20 +528,86 @@
       document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => {
         const tab = b.dataset.tab;
         document.querySelectorAll(".tab-btn").forEach((x) => x.classList.toggle("active", x.dataset.tab === tab));
-        ["mensal", "bancas"].forEach((id) => document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab));
+        ["mensal", "bancas", "importar"].forEach((id) => document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab));
         if (tab === "bancas") renderBancas();
       }));
 
       ["seletorAno", "seletorPeriodo"].forEach((id) => document.getElementById(id).addEventListener("change", render));
       ["periodoGrafSaldo", "periodoGrafResultado", "filtroStatus"].forEach((id) => document.getElementById(id).addEventListener("change", renderBancas));
 
-      function carregarDados() {
+      document.getElementById("fileJson").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const texto = await file.text();
+          document.getElementById("txtJson").value = texto;
+          const json = JSON.parse(texto);
+          aplicarJsonExterno(json);
+          localStorage.setItem(LS_JSON, JSON.stringify(json));
+          limparErro();
+          render();
+          setMsgImportar(`Arquivo "${file.name}" importado e salvo localmente.`);
+        } catch (err) {
+          setMsgImportar("Erro ao ler arquivo JSON: " + err.message);
+        }
+      });
+
+      document.getElementById("btnAplicarJson").addEventListener("click", () => {
+        const texto = document.getElementById("txtJson").value.trim();
+        if (!texto) { setMsgImportar("Cole um JSON válido antes de aplicar."); return; }
+        try {
+          const json = JSON.parse(texto);
+          aplicarJsonExterno(json);
+          localStorage.setItem(LS_JSON, JSON.stringify(json));
+          limparErro();
+          render();
+          setMsgImportar("JSON aplicado e salvo localmente neste navegador.");
+        } catch (err) {
+          setMsgImportar("JSON inválido: " + err.message);
+        }
+      });
+
+      document.getElementById("btnLimparOverride").addEventListener("click", () => {
+        localStorage.removeItem(LS_JSON);
+        carregarDados(true);
+        setMsgImportar("Override local removido. Recarregado a partir de ./dados.json.");
+      });
+
+      document.getElementById("btnBaixarJson").addEventListener("click", () => {
+        const payload = ultimoJsonBruto || {
+          meta: { ano_vigente: 2026, periodo_vigente: "Dezembro", moeda: "BRL" },
+          resumo_mensal: DADOS.resumo,
+          bancas_vigentes: DADOS.bancasPorChave[DADOS.vigChave] || [],
+          historico_bancas: DADOS.bancasPorChave
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "dados.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      function carregarDados(ignorarOverride) {
+        if (!ignorarOverride) {
+          try {
+            const salvo = localStorage.getItem(LS_JSON);
+            if (salvo) {
+              const parsed = JSON.parse(salvo);
+              aplicarJsonExterno(parsed);
+              document.getElementById("txtJson").value = JSON.stringify(parsed, null, 2);
+              render();
+              return;
+            }
+          } catch (_) {}
+        }
         fetch("./dados.json?t=" + Date.now(), { cache: "no-store" })
           .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
           .then((j) => {
             if (j) {
               limparErro();
               aplicarJsonExterno(j);
+              document.getElementById("txtJson").value = JSON.stringify(j, null, 2);
               render();
             }
           })
@@ -519,8 +618,7 @@
       }
 
       render();
-      carregarDados();
-      setInterval(carregarDados, 30000);
+      carregarDados(false);
     })();
   </script>
 </body>
