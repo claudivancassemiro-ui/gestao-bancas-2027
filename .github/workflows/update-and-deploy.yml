@@ -1,0 +1,110 @@
+name: Update dados.json and Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "gerenciador_bancas_2027.html"
+      - "dados.json"
+  workflow_dispatch:
+    inputs:
+      dados_json:
+        description: "Conteúdo JSON completo para substituir dados.json (opcional)"
+        required: false
+        type: string
+      commit_message:
+        description: "Mensagem de commit para atualização do dados.json"
+        required: false
+        default: "chore: atualiza dados.json via GitHub Actions"
+        type: string
+  repository_dispatch:
+    types:
+      - update-dados-json
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-deploy"
+  cancel-in-progress: true
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
+
+      - name: Aplicar e validar dados.json enviado no disparo
+        id: apply_json
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          RAW_JSON=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.dados_json }}" ]; then
+            RAW_JSON='${{ inputs.dados_json }}'
+          elif [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            RAW_JSON="$(jq -c '.client_payload.dados_json // empty' "$GITHUB_EVENT_PATH")"
+          fi
+
+          if [ -n "$RAW_JSON" ]; then
+            echo "$RAW_JSON" | jq . > dados.json.tmp
+            mv dados.json.tmp dados.json
+            echo "updated=true" >> "$GITHUB_OUTPUT"
+          else
+            jq . dados.json > /dev/null
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit automático do dados.json atualizado
+        if: steps.apply_json.outputs.updated == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git diff --quiet -- dados.json; then
+            echo "Nenhuma alteração em dados.json."
+          else
+            git add dados.json
+            MSG="${{ inputs.commit_message || 'chore: atualiza dados.json via GitHub Actions' }}"
+            git commit -m "$MSG"
+            git push
+          fi
+
+      - name: Preparar artefato estático do painel
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          if [ -f "index.html" ]; then
+            cp index.html _site/index.html
+          elif [ -f "gerenciador_bancas_2027.html" ]; then
+            cp gerenciador_bancas_2027.html _site/index.html
+          else
+            echo "Erro: index.html ou gerenciador_bancas_2027.html não encontrado."
+            exit 1
+          fi
+          cp dados.json _site/dados.json
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload do artefato para Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
