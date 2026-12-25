@@ -34,6 +34,7 @@
     }
     h1 { margin: 0; font-size: 1.6rem; }
     .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .header-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button {
       background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
       padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
@@ -48,7 +49,7 @@
       background: var(--panel); color: var(--text); border: 1px solid var(--border);
       padding: 9px 11px; border-radius: 8px; font-size: 0.9rem; width: 100%;
     }
-    #filtroStatus { width: auto; }
+    #seletorPeriodo, #filtroStatus { width: auto; min-width: 170px; }
     .badge { padding: 3px 9px; border-radius: 999px; font-weight: 600; font-size: 0.76rem; display: inline-block; }
     .badge-ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
     .badge-zero { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
@@ -69,7 +70,7 @@
       gap: 14px; margin-bottom: 18px;
     }
     .chart-box { position: relative; height: 320px; }
-    .chart-box-tall { position: relative; height: 380px; }
+    .chart-box-tall { position: relative; height: 420px; }
     .form-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px; margin-top: 12px; margin-bottom: 14px;
@@ -96,32 +97,40 @@
     <header>
       <div>
         <h1 id="tituloPainel">Gestão Bet</h1>
-        <div class="subtitle" id="subtituloPainel">Mês vigente: Dez/2026 • 17 bancas (12 ativas, 5 zeradas)</div>
+        <div class="subtitle" id="subtituloPainel">Período: Dezembro • 17 bancas (12 ativas, 5 zeradas)</div>
+      </div>
+      <div class="header-controls">
+        <select id="seletorPeriodo" title="Selecionar período">
+          <option value="Dezembro">Dezembro</option>
+          <option value="Novembro">Novembro</option>
+          <option value="Outubro">Outubro</option>
+          <option value="__TODOS__">Todos os períodos</option>
+        </select>
       </div>
     </header>
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="mensal" type="button">Movimentação Mensal</button>
-      <button class="tab-btn" data-tab="bancas" type="button">Bancas — Dezembro (17)</button>
+      <button class="tab-btn" data-tab="bancas" type="button">Bancas (17)</button>
       <button class="tab-btn" data-tab="atualizar" type="button">+ Atualizar (GitHub)</button>
     </div>
 
     <section id="tab-mensal">
       <div class="grid-kpis">
         <div class="card">
-          <div class="kpi-label">Saldo Consolidado (Dez)</div>
+          <div class="kpi-label" id="labelKpiSaldo">Saldo Consolidado (Dez)</div>
           <div class="kpi-value" id="kpiSaldoAtual">R$ 0,00</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Lucro Acumulado</div>
+          <div class="kpi-label" id="labelKpiLucro">Lucro Acumulado</div>
           <div class="kpi-value" id="kpiLucro">R$ 0</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Depósitos (Out–Dez)</div>
+          <div class="kpi-label" id="labelKpiDep">Depósitos (Período)</div>
           <div class="kpi-value" id="kpiDepositos">R$ 0</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Saques (Out–Dez)</div>
+          <div class="kpi-label" id="labelKpiSaq">Saques (Período)</div>
           <div class="kpi-value" id="kpiSaques">R$ 0</div>
         </div>
         <div class="card">
@@ -172,7 +181,7 @@
         </div>
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong>Resultado do Mês por Banca (R$)</strong>
+            <strong>Resultado por Banca (R$)</strong>
           </div>
           <div class="chart-box-tall"><canvas id="chartBancasResultado"></canvas></div>
         </div>
@@ -308,6 +317,7 @@
         { banca: "Sorte Ganha", saldo_inicial: 51.02, depositos_mes: 0, saques_mes: 0, saldo_final: 51.02, resultado_mes: 0, status: "ativa" },
         { banca: "Stake", saldo_inicial: 439.93, depositos_mes: 0, saques_mes: 419.17, saldo_final: 0, resultado_mes: -20.76, status: "zerada" }
       ],
+      historico_bancas: {},
       movimentacoes: []
     };
 
@@ -338,502 +348,6 @@
       id: "barValueLabelsPlugin",
       afterDatasetsDraw(chart) {
         const { ctx } = chart;
+        const isHorizontal = chart.options.indexAxis === "y";
         ctx.save();
-        ctx.font = "600 11px system-ui, sans-serif";
-        ctx.fillStyle = "#eef2ff";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "bottom";
-
-        chart.data.datasets.forEach((dataset, i) => {
-          const meta = chart.getDatasetMeta(i);
-          if (meta.hidden) return;
-          meta.data.forEach((bar, idx) => {
-            const val = Number(dataset.data[idx] || 0);
-            ctx.fillText(fmtIntBRL(val), bar.x, bar.y - 5);
-          });
-        });
-        ctx.restore();
-      }
-    };
-
-    let chartMensal = null;
-    let chartAcumulado = null;
-    let chartBancasSaldo = null;
-    let chartBancasResultado = null;
-    let lastConsolidated = null;
-
-    function consolidarDados(raw) {
-      const data = { ...FALLBACK_DATA, ...(raw || {}) };
-      const resumo = Array.isArray(data.resumo_mensal) && data.resumo_mensal.length
-        ? data.resumo_mensal.map((r) => ({
-            periodo: r.periodo,
-            depositos: Number(r.depositos || 0),
-            saques: Number(r.saques || 0),
-            resultado: Number(r.resultado || 0)
-          }))
-        : FALLBACK_DATA.resumo_mensal.map((r) => ({ ...r }));
-
-      const bancasBase = Array.isArray(data.bancas_vigentes) && data.bancas_vigentes.length
-        ? data.bancas_vigentes
-        : FALLBACK_DATA.bancas_vigentes;
-
-      const bancas = bancasBase
-        .map((b) => {
-          const sf = Number(b.saldo_final || 0);
-          return {
-            banca: b.banca,
-            saldo_inicial: Number(b.saldo_inicial || 0),
-            depositos_mes: Number(b.depositos_mes || 0),
-            saques_mes: Number(b.saques_mes || 0),
-            resultado_mes: Number(b.resultado_mes || 0),
-            saldo_final: sf,
-            status: sf > 0.004 ? "ativa" : "zerada"
-          };
-        })
-        .sort((a, b) => b.saldo_final - a.saldo_final || a.banca.localeCompare(b.banca));
-
-      const depositosTotal = resumo.reduce((s, p) => s + p.depositos, 0);
-      const saquesTotal = resumo.reduce((s, p) => s + p.saques, 0);
-      const lucroTotal = resumo.reduce((s, p) => s + p.resultado, 0);
-      const saldoAtual = bancas.reduce((s, b) => s + b.saldo_final, 0);
-      const ativas = bancas.filter((b) => b.status === "ativa").length;
-      const zeradas = bancas.filter((b) => b.status === "zerada").length;
-
-      return {
-        periodoVigente: data.meta?.periodo_vigente || "Dezembro",
-        depositosTotal,
-        saquesTotal,
-        lucroTotal,
-        saldoAtual,
-        ativas,
-        zeradas,
-        periodos: resumo,
-        bancas
-      };
-    }
-
-    function atualizarSelectBancas(bancas) {
-      const sel = document.getElementById("movBanca");
-      const atual = sel.value;
-      sel.innerHTML = bancas
-        .map((b) => `<option value="${b.banca}">${b.banca} (${fmtDecBRL(b.saldo_final)} • ${b.status === "zerada" ? "Zerada" : "Ativa"})</option>`)
-        .join("");
-      if (atual && bancas.some((b) => b.banca === atual)) sel.value = atual;
-      atualizarPreviewCalculo();
-    }
-
-    function atualizarPreviewCalculo() {
-      const novaBanca = document.getElementById("movNovaBanca").value.trim();
-      const banca = novaBanca || document.getElementById("movBanca").value;
-      const tipo = document.getElementById("movTipo").value;
-      const valor = Number(document.getElementById("movValor").value || 0);
-      const label = document.getElementById("labelMovValor");
-      const preview = document.getElementById("previewCalculo");
-      const bObj = lastConsolidated?.bancas.find((x) => x.banca === banca);
-      const saldoAtual = bObj ? bObj.saldo_final : 0;
-
-      if (tipo === "ajuste_saldo") {
-        label.textContent = "Novo saldo final (R$)";
-        if (document.getElementById("movValor").value === "") {
-          preview.textContent = `Saldo atual de ${banca}: ${fmtDecBRL(saldoAtual)}. Informe o novo saldo final.`;
-        } else {
-          const diff = Number((valor - saldoAtual).toFixed(2));
-          const sinal = diff >= 0 ? "+" : "";
-          preview.textContent = `Saldo atual de ${banca}: ${fmtDecBRL(saldoAtual)} → Novo: ${fmtDecBRL(valor)} (${sinal}${fmtDecBRL(diff)} em resultado).`;
-        }
-      } else {
-        label.textContent = "Valor (R$)";
-        preview.textContent = `Saldo atual de ${banca}: ${fmtDecBRL(saldoAtual)}. Tipo selecionado: ${tipo}.`;
-      }
-    }
-
-    function renderizarVisaoBancas() {
-      if (!lastConsolidated) return;
-      const filtro = document.getElementById("filtroStatus").value;
-      const lista = lastConsolidated.bancas.filter((b) => filtro === "todas" || b.status === filtro);
-
-      document.getElementById("tbodyBancas").innerHTML = lista.map((b) => {
-        const isZero = b.status === "zerada";
-        const badgeHtml = isZero
-          ? `<span class="badge badge-zero">Zerada</span>`
-          : `<span class="badge badge-ok">Ativa</span>`;
-        const resClass = b.resultado_mes > 0 ? "pos" : (b.resultado_mes < 0 ? "neg" : "");
-        return `
-          <tr>
-            <td><strong>${b.banca}</strong></td>
-            <td class="center">${badgeHtml}</td>
-            <td class="right">${fmtDecBRL(b.saldo_inicial)}</td>
-            <td class="right">${fmtDecBRL(b.depositos_mes)}</td>
-            <td class="right">${fmtDecBRL(b.saques_mes)}</td>
-            <td class="right ${resClass}">${fmtDecBRL(b.resultado_mes)}</td>
-            <td class="right"><strong>${fmtDecBRL(b.saldo_final)}</strong></td>
-          </tr>
-        `;
-      }).join("");
-
-      const labelsSaldo = lista.map((b) => b.banca);
-      const dataSaldo = lista.map((b) => Number(b.saldo_final.toFixed(2)));
-
-      if (chartBancasSaldo) chartBancasSaldo.destroy();
-      chartBancasSaldo = new Chart(document.getElementById("chartBancasSaldo"), {
-        type: "bar",
-        data: {
-          labels: labelsSaldo,
-          datasets: [
-            { label: "Saldo Final", data: dataSaldo, backgroundColor: "#38bdf8" }
-          ]
-        },
-        options: {
-          indexAxis: "y",
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            x: { ticks: { callback: (v) => fmtIntBRL(v), color: "#9aa7c7" } },
-            y: { ticks: { color: "#eef2ff", font: { size: 11 } } }
-          },
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: (ctx) => ` ${fmtDecBRL(ctx.parsed.x)}` } }
-          }
-        }
-      });
-
-      const listaRes = [...lista].sort((a, b) => b.resultado_mes - a.resultado_mes);
-      const labelsRes = listaRes.map((b) => b.banca);
-      const dataRes = listaRes.map((b) => Number(b.resultado_mes.toFixed(2)));
-      const coresRes = dataRes.map((v) => (v > 0 ? "#22c55e" : (v < 0 ? "#ef4444" : "#64748b")));
-
-      if (chartBancasResultado) chartBancasResultado.destroy();
-      chartBancasResultado = new Chart(document.getElementById("chartBancasResultado"), {
-        type: "bar",
-        data: {
-          labels: labelsRes,
-          datasets: [
-            { label: "Resultado", data: dataRes, backgroundColor: coresRes }
-          ]
-        },
-        options: {
-          indexAxis: "y",
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            x: { ticks: { callback: (v) => fmtIntBRL(v), color: "#9aa7c7" } },
-            y: { ticks: { color: "#eef2ff", font: { size: 11 } } }
-          },
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: (ctx) => ` ${fmtDecBRL(ctx.parsed.x)}` } }
-          }
-        }
-      });
-    }
-
-    function renderizar(raw) {
-      const c = consolidarDados(raw);
-      lastConsolidated = c;
-
-      document.getElementById("tituloPainel").textContent = "Gestão Bet";
-      document.getElementById("subtituloPainel").textContent =
-        `Mês vigente: ${c.periodoVigente} • ${c.bancas.length} bancas (${c.ativas} ativas, ${c.zeradas} zeradas)`;
-      document.getElementById("tituloTabelaBancas").textContent =
-        `Bancas — ${c.periodoVigente}`;
-
-      const tabBancasBtn = document.querySelector('.tab-btn[data-tab="bancas"]');
-      if (tabBancasBtn) tabBancasBtn.textContent = `Bancas — ${c.periodoVigente} (${c.bancas.length})`;
-
-      document.getElementById("kpiSaldoAtual").textContent = fmtDecBRL(c.saldoAtual);
-      document.getElementById("kpiLucro").textContent = fmtIntBRL(c.lucroTotal);
-      document.getElementById("kpiDepositos").textContent = fmtIntBRL(c.depositosTotal);
-      document.getElementById("kpiSaques").textContent = fmtIntBRL(c.saquesTotal);
-      document.getElementById("kpiCasas").textContent = `${c.ativas} / ${c.zeradas}`;
-      document.getElementById("badgeAcumulado").textContent = `Acumulado: ${fmtIntBRL(c.lucroTotal)}`;
-
-      document.getElementById("tbodyMensal").innerHTML = c.periodos.map((p) => `
-        <tr>
-          <td>${p.periodo}</td>
-          <td class="right">${fmtIntBRL(p.depositos)}</td>
-          <td class="right">${fmtIntBRL(p.saques)}</td>
-          <td class="right ${p.resultado > 0 ? "pos" : (p.resultado < 0 ? "neg" : "")}">${fmtIntBRL(p.resultado)}</td>
-        </tr>
-      `).join("");
-
-      renderizarVisaoBancas();
-      atualizarSelectBancas(c.bancas);
-
-      const labels = c.periodos.map((p) => p.periodo);
-      const deps = c.periodos.map((p) => Math.round(p.depositos));
-      const saqs = c.periodos.map((p) => Math.round(p.saques));
-      const res = c.periodos.map((p) => Math.round(p.resultado));
-      let acc = 0;
-      const acumSeries = res.map((v) => (acc += v));
-
-      if (chartMensal) chartMensal.destroy();
-      chartMensal = new Chart(document.getElementById("chartMensal"), {
-        type: "bar",
-        plugins: [barValueLabelsPlugin],
-        data: {
-          labels,
-          datasets: [
-            { label: "Depósitos", data: deps, backgroundColor: "#38bdf8" },
-            { label: "Saques", data: saqs, backgroundColor: "#f59e0b" },
-            { label: "Resultado", data: res, backgroundColor: "#22c55e" }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { top: 22 } },
-          scales: {
-            y: { ticks: { callback: (v) => fmtIntBRL(v), color: "#9aa7c7" } },
-            x: { ticks: { color: "#9aa7c7" } }
-          },
-          plugins: { legend: { labels: { color: "#eef2ff" } } }
-        }
-      });
-
-      if (chartAcumulado) chartAcumulado.destroy();
-      chartAcumulado = new Chart(document.getElementById("chartAcumulado"), {
-        type: "bar",
-        plugins: [barValueLabelsPlugin],
-        data: {
-          labels,
-          datasets: [
-            { label: "Lucro Acumulado", data: acumSeries, backgroundColor: "#818cf8" }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { top: 22 } },
-          scales: {
-            y: { ticks: { callback: (v) => fmtIntBRL(v), color: "#9aa7c7" } },
-            x: { ticks: { color: "#9aa7c7" } }
-          },
-          plugins: { legend: { labels: { color: "#eef2ff" } } }
-        }
-      });
-    }
-
-    async function carregarExterno() {
-      try {
-        const resp = await fetch(`./dados.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const json = await resp.json();
-        renderizar(json);
-      } catch (err) {
-        renderizar(FALLBACK_DATA);
-      }
-    }
-
-    function mostrarMsgGitHub(texto, isErro = false) {
-      const box = document.getElementById("msgGitHub");
-      box.textContent = texto;
-      box.classList.remove("hidden");
-      box.style.borderColor = isErro ? "rgba(239,68,68,0.6)" : "rgba(34,197,94,0.6)";
-    }
-
-    function base64EncodeUtf8(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = "";
-      bytes.forEach((b) => (bin += String.fromCharCode(b)));
-      return btoa(bin);
-    }
-
-    function base64DecodeUtf8(b64) {
-      const bin = atob(b64.replace(/\n/g, ""));
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
-    }
-
-    const round2 = (n) => Number((Number(n) || 0).toFixed(2));
-
-    async function salvarNoGitHub() {
-      const owner = document.getElementById("ghOwner").value.trim();
-      const repo = document.getElementById("ghRepo").value.trim();
-      const branch = document.getElementById("ghBranch").value.trim() || "main";
-      const token = document.getElementById("ghToken").value.trim();
-
-      const novaBanca = document.getElementById("movNovaBanca").value.trim();
-      const banca = novaBanca || document.getElementById("movBanca").value;
-      const tipoInput = document.getElementById("movTipo").value;
-      const valorRaw = document.getElementById("movValor").value;
-      const periodo = document.getElementById("movPeriodo").value.trim() || "Dezembro";
-      const descInput = document.getElementById("movDesc").value.trim();
-
-      if (!token) {
-        mostrarMsgGitHub("Cole seu Fine-grained PAT antes de salvar.", true);
-        return;
-      }
-      if (!banca) {
-        mostrarMsgGitHub("Selecione ou informe o nome da banca.", true);
-        return;
-      }
-      if (valorRaw === "" || isNaN(Number(valorRaw))) {
-        mostrarMsgGitHub("Informe um valor numérico válido.", true);
-        return;
-      }
-
-      const btn = document.getElementById("btnSalvarGitHub");
-      btn.disabled = true;
-      mostrarMsgGitHub("Lendo dados.json atual no GitHub...");
-
-      try {
-        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/dados.json`;
-        const headers = {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28"
-        };
-
-        const getResp = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers });
-        if (!getResp.ok) throw new Error(`Falha ao ler dados.json (HTTP ${getResp.status}). Verifique PAT, owner e repo.`);
-        const fileData = await getResp.json();
-        const jsonAtual = JSON.parse(base64DecodeUtf8(fileData.content));
-
-        if (!Array.isArray(jsonAtual.bancas_vigentes)) jsonAtual.bancas_vigentes = [];
-        if (!Array.isArray(jsonAtual.resumo_mensal)) jsonAtual.resumo_mensal = [];
-        if (!Array.isArray(jsonAtual.movimentacoes)) jsonAtual.movimentacoes = [];
-
-        let bObj = jsonAtual.bancas_vigentes.find((x) => x.banca === banca);
-        if (!bObj) {
-          bObj = {
-            banca,
-            saldo_inicial: 0,
-            depositos_mes: 0,
-            saques_mes: 0,
-            saldo_final: 0,
-            resultado_mes: 0,
-            status: "zerada"
-          };
-          jsonAtual.bancas_vigentes.push(bObj);
-        }
-
-        let pObj = jsonAtual.resumo_mensal.find((x) => x.periodo === periodo);
-        if (!pObj) {
-          pObj = { periodo, depositos: 0, saques: 0, resultado: 0 };
-          jsonAtual.resumo_mensal.push(pObj);
-        }
-
-        const valorNum = Math.abs(Number(valorRaw));
-        let lancamento = null;
-
-        if (tipoInput === "deposito") {
-          bObj.depositos_mes = round2((bObj.depositos_mes || 0) + valorNum);
-          bObj.saldo_final = round2((bObj.saldo_final || 0) + valorNum);
-          pObj.depositos = round2((pObj.depositos || 0) + valorNum);
-          lancamento = { periodo, banca, tipo: "deposito", valor: valorNum, descricao: descInput || "Depósito via painel" };
-        } else if (tipoInput === "saque") {
-          bObj.saques_mes = round2((bObj.saques_mes || 0) + valorNum);
-          bObj.saldo_final = round2((bObj.saldo_final || 0) - valorNum);
-          pObj.saques = round2((pObj.saques || 0) + valorNum);
-          lancamento = { periodo, banca, tipo: "saque", valor: valorNum, descricao: descInput || "Saque via painel" };
-        } else if (tipoInput === "lucro") {
-          bObj.resultado_mes = round2((bObj.resultado_mes || 0) + valorNum);
-          bObj.saldo_final = round2((bObj.saldo_final || 0) + valorNum);
-          pObj.resultado = round2((pObj.resultado || 0) + valorNum);
-          lancamento = { periodo, banca, tipo: "lucro", valor: valorNum, descricao: descInput || "Lucro via painel" };
-        } else if (tipoInput === "prejuizo") {
-          bObj.resultado_mes = round2((bObj.resultado_mes || 0) - valorNum);
-          bObj.saldo_final = round2((bObj.saldo_final || 0) - valorNum);
-          pObj.resultado = round2((pObj.resultado || 0) - valorNum);
-          lancamento = { periodo, banca, tipo: "prejuizo", valor: valorNum, descricao: descInput || "Prejuízo via painel" };
-        } else {
-          const novoSaldo = Number(valorRaw);
-          const diff = round2(novoSaldo - (bObj.saldo_final || 0));
-          if (diff === 0) throw new Error(`O saldo de ${banca} já é ${fmtDecBRL(novoSaldo)}.`);
-          bObj.resultado_mes = round2((bObj.resultado_mes || 0) + diff);
-          bObj.saldo_final = round2(novoSaldo);
-          pObj.resultado = round2((pObj.resultado || 0) + diff);
-          lancamento = {
-            periodo,
-            banca,
-            tipo: diff >= 0 ? "lucro" : "prejuizo",
-            valor: Math.abs(diff),
-            descricao: descInput || `Ajuste de saldo para ${fmtDecBRL(novoSaldo)}`
-          };
-        }
-
-        bObj.status = (bObj.saldo_final || 0) > 0.004 ? "ativa" : "zerada";
-        jsonAtual.movimentacoes.push(lancamento);
-        if (jsonAtual.meta) {
-          jsonAtual.meta.saldo_total_dezembro = round2(
-            jsonAtual.bancas_vigentes.reduce((s, x) => s + (Number(x.saldo_final) || 0), 0)
-          );
-        }
-
-        const novoConteudo = JSON.stringify(jsonAtual, null, 2) + "\n";
-
-        mostrarMsgGitHub("Enviando commit para o GitHub...");
-        const putResp = await fetch(apiUrl, {
-          method: "PUT",
-          headers: { ...headers, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: `chore: atualiza ${banca} (${tipoInput}) em ${periodo}`,
-            content: base64EncodeUtf8(novoConteudo),
-            sha: fileData.sha,
-            branch
-          })
-        });
-
-        if (!putResp.ok) {
-          const errText = await putResp.text();
-          throw new Error(`Falha no commit (HTTP ${putResp.status}): ${errText}`);
-        }
-
-        renderizar(jsonAtual);
-        document.getElementById("movValor").value = "";
-        document.getElementById("movNovaBanca").value = "";
-        document.getElementById("movDesc").value = "";
-        atualizarPreviewCalculo();
-        mostrarMsgGitHub("Commit feito com sucesso! O GitHub Actions vai republicar o painel em ~30 segundos.");
-      } catch (err) {
-        mostrarMsgGitHub(err.message, true);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    document.getElementById("ghOwner").value = localStorage.getItem(LS_KEYS.owner) || "claudivancassemiro-ui";
-    document.getElementById("ghRepo").value = localStorage.getItem(LS_KEYS.repo) || "gestao-bancas-2027";
-    document.getElementById("ghBranch").value = localStorage.getItem(LS_KEYS.branch) || "main";
-    document.getElementById("ghToken").value = localStorage.getItem(LS_KEYS.token) || "";
-
-    document.getElementById("btnSalvarToken").addEventListener("click", () => {
-      localStorage.setItem(LS_KEYS.owner, document.getElementById("ghOwner").value.trim());
-      localStorage.setItem(LS_KEYS.repo, document.getElementById("ghRepo").value.trim());
-      localStorage.setItem(LS_KEYS.branch, document.getElementById("ghBranch").value.trim());
-      localStorage.setItem(LS_KEYS.token, document.getElementById("ghToken").value.trim());
-      mostrarMsgGitHub("Configuração e token salvos apenas neste navegador.");
-    });
-
-    document.getElementById("btnLimparToken").addEventListener("click", () => {
-      localStorage.removeItem(LS_KEYS.token);
-      document.getElementById("ghToken").value = "";
-      mostrarMsgGitHub("Token removido deste navegador.");
-    });
-
-    document.getElementById("movBanca").addEventListener("change", atualizarPreviewCalculo);
-    document.getElementById("movNovaBanca").addEventListener("input", atualizarPreviewCalculo);
-    document.getElementById("movTipo").addEventListener("change", atualizarPreviewCalculo);
-    document.getElementById("movValor").addEventListener("input", atualizarPreviewCalculo);
-    document.getElementById("btnSalvarGitHub").addEventListener("click", salvarNoGitHub);
-
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tab = btn.dataset.tab;
-        ["mensal", "bancas", "atualizar"].forEach((id) => {
-          document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tab);
-        });
-      });
-    });
-
-    document.getElementById("filtroStatus").addEventListener("change", renderizarVisaoBancas);
-
-    carregarExterno();
-    setInterval(carregarExterno, 60000);
-  </script>
-</body>
-</html>
+        ctx
