@@ -40,10 +40,16 @@
       padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
     }
     button:hover, label.btn:hover { border-color: var(--accent); }
-    select, input[type="number"] {
-      background: var(--panel); color: var(--text); border: 1px solid var(--border);
-      padding: 7px 10px; border-radius: 8px; font-size: 0.85rem;
+    button.primary {
+      background: var(--accent-2); color: #052e16; border-color: var(--accent-2);
+      font-weight: 700;
     }
+    button.primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    select, input[type="number"], input[type="text"], input[type="password"] {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 11px; border-radius: 8px; font-size: 0.9rem; width: 100%;
+    }
+    .toolbar select { width: auto; }
     .status-bar {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
       background: var(--panel); border: 1px solid var(--border);
@@ -52,6 +58,7 @@
     .badge { padding: 3px 8px; border-radius: 999px; font-weight: 600; font-size: 0.78rem; }
     .badge-ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
     .badge-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .badge-err { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
     .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
     .tab-btn.active { background: var(--accent); color: #06101f; border-color: var(--accent); font-weight: 700; }
     .grid-kpis {
@@ -60,7 +67,7 @@
     }
     .card {
       background: var(--panel); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px;
+      border-radius: 12px; padding: 16px;
     }
     .kpi-label { color: var(--muted); font-size: 0.8rem; }
     .kpi-value { font-size: 1.35rem; font-weight: 700; margin-top: 6px; }
@@ -69,6 +76,12 @@
       gap: 14px; margin-bottom: 18px;
     }
     .chart-box { position: relative; height: 320px; }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px; margin-top: 12px; margin-bottom: 14px;
+    }
+    .field label { display: block; color: var(--muted); font-size: 0.82rem; margin-bottom: 6px; }
+    .hint { color: var(--muted); font-size: 0.8rem; margin-top: 6px; line-height: 1.4; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
     th { color: var(--muted); font-weight: 600; }
@@ -78,6 +91,10 @@
     pre {
       background: #070b16; padding: 12px; border-radius: 8px;
       overflow-x: auto; font-size: 0.8rem; color: #cbd5e1;
+    }
+    .msg-box {
+      margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+      font-size: 0.88rem; border: 1px solid var(--border); background: var(--panel-2);
     }
   </style>
 </head>
@@ -111,6 +128,7 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="mensal" type="button">Movimentação Mensal</button>
       <button class="tab-btn" data-tab="bancas" type="button">Bancas (Jan/2027)</button>
+      <button class="tab-btn" data-tab="atualizar" type="button">+ Atualizar (GitHub)</button>
       <button class="tab-btn" data-tab="schema" type="button">Esquema dados.json</button>
     </div>
 
@@ -186,6 +204,72 @@
       </div>
     </section>
 
+    <section id="tab-atualizar" class="hidden">
+      <div class="card" style="margin-bottom:14px;">
+        <strong>1. Configuração do GitHub (salva apenas neste navegador)</strong>
+        <div class="form-grid">
+          <div class="field">
+            <label for="ghOwner">Usuário (Owner)</label>
+            <input id="ghOwner" type="text" value="claudivancassemiro-ui" />
+          </div>
+          <div class="field">
+            <label for="ghRepo">Repositório</label>
+            <input id="ghRepo" type="text" value="gestao-bancas-2027" />
+          </div>
+          <div class="field">
+            <label for="ghBranch">Branch</label>
+            <input id="ghBranch" type="text" value="main" />
+          </div>
+          <div class="field">
+            <label for="ghToken">Fine-grained PAT (Contents: Read & Write)</label>
+            <input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnSalvarToken" type="button">Salvar token neste navegador</button>
+          <button id="btnLimparToken" type="button">Apagar token salvo</button>
+        </div>
+        <div class="hint">
+          O token fica guardado somente no <code>localStorage</code> deste navegador e nunca é enviado para o código do repositório.
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>2. Nova movimentação ou ajuste de saldo</strong>
+        <div class="form-grid">
+          <div class="field">
+            <label for="movBanca">Banca</label>
+            <select id="movBanca"></select>
+          </div>
+          <div class="field">
+            <label for="movTipo">Tipo de lançamento</label>
+            <select id="movTipo">
+              <option value="ajuste_saldo">Ajustar saldo final (calcula diferença)</option>
+              <option value="lucro">Lucro (+)</option>
+              <option value="prejuizo">Prejuízo (-)</option>
+              <option value="deposito">Depósito (+)</option>
+              <option value="saque">Saque (-)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="movValor" id="labelMovValor">Novo saldo atual (R$)</label>
+            <input id="movValor" type="number" step="0.01" placeholder="Ex.: 567.43" />
+          </div>
+          <div class="field">
+            <label for="movPeriodo">Período</label>
+            <input id="movPeriodo" type="text" value="Jan/2027" />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label for="movDesc">Descrição (opcional)</label>
+          <input id="movDesc" type="text" placeholder="Ex.: Ajuste de saldo ou aposta do fim de semana" />
+        </div>
+        <div class="hint" id="previewCalculo" style="margin-bottom:12px;"></div>
+        <button id="btnSalvarGitHub" class="primary" type="button">Salvar no GitHub (commit em dados.json)</button>
+        <div id="msgGitHub" class="msg-box hidden"></div>
+      </div>
+    </section>
+
     <section id="tab-schema" class="hidden">
       <div class="card">
         <details open>
@@ -230,7 +314,12 @@
       movimentacoes: []
     };
 
-    document.getElementById("preSchema").textContent = JSON.stringify(FALLBACK_DATA, null, 2);
+    const LS_KEYS = {
+      owner: "gb2027_gh_owner",
+      repo: "gb2027_gh_repo",
+      branch: "gb2027_gh_branch",
+      token: "gb2027_gh_token"
+    };
 
     const fmtIntBRL = (v) =>
       new Intl.NumberFormat("pt-BR", {
@@ -273,6 +362,8 @@
     let chartMensal = null;
     let chartAcumulado = null;
     let pollingTimer = null;
+    let currentRawData = FALLBACK_DATA;
+    let currentSaldoMap = new Map();
 
     function consolidarDados(raw) {
       const data = { ...FALLBACK_DATA, ...(raw || {}) };
@@ -321,6 +412,7 @@
         }
       }
 
+      currentSaldoMap = saldoMap;
       const saldoInicialJan = Number(data.meta?.saldo_inicial_jan_2027 ?? r26.saldo_final_dez_2026 ?? 1572.81);
       const saldoAtual = Array.from(saldoMap.values()).reduce((a, b) => a + b, 0);
 
@@ -339,8 +431,42 @@
       };
     }
 
+    function atualizarSelectBancas(bancasList) {
+      const sel = document.getElementById("movBanca");
+      const atual = sel.value;
+      sel.innerHTML = bancasList.map((b) => `<option value="${b.banca}">${b.banca} (${fmtDecBRL(b.saldoAtual)})</option>`).join("");
+      if (atual && bancasList.some((b) => b.banca === atual)) sel.value = atual;
+      atualizarPreviewCalculo();
+    }
+
+    function atualizarPreviewCalculo() {
+      const banca = document.getElementById("movBanca").value;
+      const tipo = document.getElementById("movTipo").value;
+      const valor = Number(document.getElementById("movValor").value || 0);
+      const label = document.getElementById("labelMovValor");
+      const preview = document.getElementById("previewCalculo");
+      const saldoAtualBanca = currentSaldoMap.get(banca) ?? 0;
+
+      if (tipo === "ajuste_saldo") {
+        label.textContent = "Novo saldo atual (R$)";
+        if (!valor && document.getElementById("movValor").value === "") {
+          preview.textContent = `Saldo atual de ${banca}: ${fmtDecBRL(saldoAtualBanca)}. Digite o novo saldo para calcular a diferença automaticamente.`;
+        } else {
+          const diff = Number((valor - saldoAtualBanca).toFixed(2));
+          const sinal = diff >= 0 ? "+" : "";
+          preview.textContent = `Saldo atual de ${banca}: ${fmtDecBRL(saldoAtualBanca)} → Novo: ${fmtDecBRL(valor)} (lançamento automático de ${sinal}${fmtDecBRL(diff)}).`;
+        }
+      } else {
+        label.textContent = "Valor da movimentação (R$)";
+        preview.textContent = `Saldo atual de ${banca}: ${fmtDecBRL(saldoAtualBanca)}.`;
+      }
+    }
+
     function renderizar(raw, origemLabel, isFallback) {
-      const c = consolidarDados(raw);
+      currentRawData = raw || FALLBACK_DATA;
+      document.getElementById("preSchema").textContent = JSON.stringify(currentRawData, null, 2);
+
+      const c = consolidarDados(currentRawData);
       document.getElementById("tituloPainel").textContent = c.titulo;
       document.getElementById("kpiDepositos").textContent = fmtIntBRL(c.depositosTotal);
       document.getElementById("kpiSaques").textContent = fmtIntBRL(c.saquesTotal);
@@ -355,8 +481,7 @@
       document.getElementById("textoStatus").textContent =
         `${origemLabel} • Atualizado em ${new Date().toLocaleTimeString("pt-BR")}`;
 
-      const tbodyMensal = document.getElementById("tbodyMensal");
-      tbodyMensal.innerHTML = c.periodos.map((p) => `
+      document.getElementById("tbodyMensal").innerHTML = c.periodos.map((p) => `
         <tr>
           <td>${p.periodo}</td>
           <td class="right">${fmtIntBRL(p.depositos)}</td>
@@ -365,8 +490,7 @@
         </tr>
       `).join("");
 
-      const tbodyBancas = document.getElementById("tbodyBancas");
-      tbodyBancas.innerHTML = c.bancas.map((b) => `
+      document.getElementById("tbodyBancas").innerHTML = c.bancas.map((b) => `
         <tr>
           <td>${b.banca}</td>
           <td class="right">${fmtDecBRL(b.saldoInicial)}</td>
@@ -374,11 +498,12 @@
         </tr>
       `).join("");
 
+      atualizarSelectBancas(c.bancas);
+
       const labels = c.periodos.map((p) => p.periodo);
       const deps = c.periodos.map((p) => Math.round(p.depositos));
       const saqs = c.periodos.map((p) => Math.round(p.saques));
       const res = c.periodos.map((p) => Math.round(p.resultado));
-
       let acc = 0;
       const acumSeries = res.map((v) => (acc += v));
 
@@ -446,12 +571,166 @@
       if (ms > 0) pollingTimer = setInterval(carregarExterno, ms);
     }
 
+    function mostrarMsgGitHub(texto, isErro = false) {
+      const box = document.getElementById("msgGitHub");
+      box.textContent = texto;
+      box.classList.remove("hidden");
+      box.style.borderColor = isErro ? "rgba(239,68,68,0.6)" : "rgba(34,197,94,0.6)";
+    }
+
+    function base64EncodeUtf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach((b) => (bin += String.fromCharCode(b)));
+      return btoa(bin);
+    }
+
+    function base64DecodeUtf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function salvarNoGitHub() {
+      const owner = document.getElementById("ghOwner").value.trim();
+      const repo = document.getElementById("ghRepo").value.trim();
+      const branch = document.getElementById("ghBranch").value.trim() || "main";
+      const token = document.getElementById("ghToken").value.trim();
+
+      const banca = document.getElementById("movBanca").value;
+      const tipoInput = document.getElementById("movTipo").value;
+      const valorRaw = document.getElementById("movValor").value;
+      const periodo = document.getElementById("movPeriodo").value.trim() || "Jan/2027";
+      const descInput = document.getElementById("movDesc").value.trim();
+
+      if (!token) {
+        mostrarMsgGitHub("Cole seu Fine-grained PAT antes de salvar.", true);
+        return;
+      }
+      if (valorRaw === "" || isNaN(Number(valorRaw))) {
+        mostrarMsgGitHub("Informe um valor numérico válido.", true);
+        return;
+      }
+
+      const btn = document.getElementById("btnSalvarGitHub");
+      btn.disabled = true;
+      mostrarMsgGitHub("Lendo dados.json atual no GitHub...");
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/dados.json`;
+        const headers = {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28"
+        };
+
+        const getResp = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers });
+        if (!getResp.ok) throw new Error(`Falha ao ler dados.json (HTTP ${getResp.status}). Verifique o token e o nome do repositório.`);
+        const fileData = await getResp.json();
+        const jsonAtual = JSON.parse(base64DecodeUtf8(fileData.content));
+
+        if (!Array.isArray(jsonAtual.movimentacoes)) jsonAtual.movimentacoes = [];
+
+        const saldoMapTemp = new Map((jsonAtual.bancas_abertura_jan_2027 || []).map((b) => [b.banca, Number(b.saldo_inicial || 0)]));
+        for (const m of jsonAtual.movimentacoes) {
+          const t = (m.tipo || "").toLowerCase();
+          const v = Number(m.valor || 0);
+          if (!m.banca || !saldoMapTemp.has(m.banca)) continue;
+          if (t === "deposito" || t === "depósito") saldoMapTemp.set(m.banca, saldoMapTemp.get(m.banca) + v);
+          else if (t === "saque") saldoMapTemp.set(m.banca, saldoMapTemp.get(m.banca) - v);
+          else if (t === "lucro" || t === "prejuizo" || t === "resultado") {
+            saldoMapTemp.set(m.banca, saldoMapTemp.get(m.banca) + (t === "prejuizo" ? -Math.abs(v) : v));
+          }
+        }
+
+        const valorNum = Number(valorRaw);
+        let novoLancamento = null;
+
+        if (tipoInput === "ajuste_saldo") {
+          const saldoAtual = saldoMapTemp.get(banca) ?? 0;
+          const diff = Number((valorNum - saldoAtual).toFixed(2));
+          if (diff === 0) throw new Error(`O saldo de ${banca} já é ${fmtDecBRL(saldoAtual)}. Nada a alterar.`);
+          novoLancamento = {
+            periodo,
+            banca,
+            tipo: diff >= 0 ? "lucro" : "prejuizo",
+            valor: Math.abs(diff),
+            descricao: descInput || `Ajuste de saldo para ${fmtDecBRL(valorNum)}`
+          };
+        } else {
+          novoLancamento = {
+            periodo,
+            banca,
+            tipo: tipoInput,
+            valor: Math.abs(valorNum),
+            descricao: descInput || `${tipoInput} via painel`
+          };
+        }
+
+        jsonAtual.movimentacoes.push(novoLancamento);
+        const novoConteudo = JSON.stringify(jsonAtual, null, 2) + "\n";
+
+        mostrarMsgGitHub("Enviando commit para o GitHub...");
+        const putResp = await fetch(apiUrl, {
+          method: "PUT",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: `chore: atualiza ${banca} via painel (${periodo})`,
+            content: base64EncodeUtf8(novoConteudo),
+            sha: fileData.sha,
+            branch
+          })
+        });
+
+        if (!putResp.ok) {
+          const errText = await putResp.text();
+          throw new Error(`Falha no commit (HTTP ${putResp.status}): ${errText}`);
+        }
+
+        renderizar(jsonAtual, "Atualizado e salvo no GitHub", false);
+        document.getElementById("movValor").value = "";
+        document.getElementById("movDesc").value = "";
+        atualizarPreviewCalculo();
+        mostrarMsgGitHub("Commit feito com sucesso! O GitHub Actions vai republicar o painel em ~30 segundos.");
+      } catch (err) {
+        mostrarMsgGitHub(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // Inicializar campos salvos
+    document.getElementById("ghOwner").value = localStorage.getItem(LS_KEYS.owner) || "claudivancassemiro-ui";
+    document.getElementById("ghRepo").value = localStorage.getItem(LS_KEYS.repo) || "gestao-bancas-2027";
+    document.getElementById("ghBranch").value = localStorage.getItem(LS_KEYS.branch) || "main";
+    document.getElementById("ghToken").value = localStorage.getItem(LS_KEYS.token) || "";
+
+    document.getElementById("btnSalvarToken").addEventListener("click", () => {
+      localStorage.setItem(LS_KEYS.owner, document.getElementById("ghOwner").value.trim());
+      localStorage.setItem(LS_KEYS.repo, document.getElementById("ghRepo").value.trim());
+      localStorage.setItem(LS_KEYS.branch, document.getElementById("ghBranch").value.trim());
+      localStorage.setItem(LS_KEYS.token, document.getElementById("ghToken").value.trim());
+      mostrarMsgGitHub("Configuração e token salvos apenas neste navegador.");
+    });
+
+    document.getElementById("btnLimparToken").addEventListener("click", () => {
+      localStorage.removeItem(LS_KEYS.token);
+      document.getElementById("ghToken").value = "";
+      mostrarMsgGitHub("Token removido deste navegador.");
+    });
+
+    document.getElementById("movBanca").addEventListener("change", atualizarPreviewCalculo);
+    document.getElementById("movTipo").addEventListener("change", atualizarPreviewCalculo);
+    document.getElementById("movValor").addEventListener("input", atualizarPreviewCalculo);
+    document.getElementById("btnSalvarGitHub").addEventListener("click", salvarNoGitHub);
+
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const tab = btn.dataset.tab;
-        ["mensal", "bancas", "schema"].forEach((id) => {
+        ["mensal", "bancas", "atualizar", "schema"].forEach((id) => {
           document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tab);
         });
       });
