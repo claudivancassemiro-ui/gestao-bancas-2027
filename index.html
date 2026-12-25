@@ -35,11 +35,21 @@
     h1 { margin: 0; font-size: 1.5rem; }
     .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, label.btn, select {
+    button, label.btn {
       background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
       padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
     }
     button:hover, label.btn:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent-2); color: #052e16; border-color: var(--accent-2);
+      font-weight: 700;
+    }
+    button.primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    select, input[type="number"], input[type="text"], input[type="password"] {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 11px; border-radius: 8px; font-size: 0.9rem; width: 100%;
+    }
+    .toolbar select, #filtroStatus { width: auto; }
     .status-bar {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
       background: var(--panel); border: 1px solid var(--border);
@@ -66,6 +76,12 @@
       gap: 14px; margin-bottom: 18px;
     }
     .chart-box { position: relative; height: 320px; }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px; margin-top: 12px; margin-bottom: 14px;
+    }
+    .field label { display: block; color: var(--muted); font-size: 0.82rem; margin-bottom: 6px; }
+    .hint { color: var(--muted); font-size: 0.8rem; margin-top: 6px; line-height: 1.4; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
@@ -79,6 +95,10 @@
     pre {
       background: #070b16; padding: 12px; border-radius: 8px;
       overflow-x: auto; font-size: 0.8rem; color: #cbd5e1;
+    }
+    .msg-box {
+      margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+      font-size: 0.88rem; border: 1px solid var(--border); background: var(--panel-2);
     }
   </style>
 </head>
@@ -112,6 +132,7 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="mensal" type="button">Movimentação Mensal</button>
       <button class="tab-btn" data-tab="bancas" type="button">Bancas — Dezembro (17)</button>
+      <button class="tab-btn" data-tab="atualizar" type="button">+ Atualizar (GitHub)</button>
       <button class="tab-btn" data-tab="schema" type="button">Esquema dados.json</button>
     </div>
 
@@ -198,6 +219,76 @@
       </div>
     </section>
 
+    <section id="tab-atualizar" class="hidden">
+      <div class="card" style="margin-bottom:14px;">
+        <strong>1. Configuração do GitHub (salva apenas neste navegador)</strong>
+        <div class="form-grid">
+          <div class="field">
+            <label for="ghOwner">Usuário (Owner)</label>
+            <input id="ghOwner" type="text" value="claudivancassemiro-ui" />
+          </div>
+          <div class="field">
+            <label for="ghRepo">Repositório</label>
+            <input id="ghRepo" type="text" value="gestao-bancas-2027" />
+          </div>
+          <div class="field">
+            <label for="ghBranch">Branch</label>
+            <input id="ghBranch" type="text" value="main" />
+          </div>
+          <div class="field">
+            <label for="ghToken">Fine-grained PAT (Contents: Read & Write)</label>
+            <input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnSalvarToken" type="button">Salvar token neste navegador</button>
+          <button id="btnLimparToken" type="button">Apagar token salvo</button>
+        </div>
+        <div class="hint">
+          O token fica guardado somente no <code>localStorage</code> deste navegador e nunca é gravado no repositório.
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>2. Nova movimentação ou ajuste de saldo (mês vigente)</strong>
+        <div class="form-grid">
+          <div class="field">
+            <label for="movBanca">Banca (inclui zeradas)</label>
+            <select id="movBanca"></select>
+          </div>
+          <div class="field">
+            <label for="movNovaBanca">Nova banca (opcional)</label>
+            <input id="movNovaBanca" type="text" placeholder="Ex.: Betano" />
+          </div>
+          <div class="field">
+            <label for="movTipo">Tipo de lançamento</label>
+            <select id="movTipo">
+              <option value="deposito">Depósito (+ saldo e depósitos)</option>
+              <option value="saque">Saque (- saldo e + saques)</option>
+              <option value="lucro">Lucro (+ saldo e resultado)</option>
+              <option value="prejuizo">Prejuízo (- saldo e resultado)</option>
+              <option value="ajuste_saldo">Ajustar saldo final (calcula diferença)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="movValor" id="labelMovValor">Valor (R$)</label>
+            <input id="movValor" type="number" step="0.01" placeholder="Ex.: 100.00" />
+          </div>
+          <div class="field">
+            <label for="movPeriodo">Período</label>
+            <input id="movPeriodo" type="text" value="Dezembro" />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label for="movDesc">Descrição (opcional)</label>
+          <input id="movDesc" type="text" placeholder="Ex.: Retomada da banca ou ajuste de saldo" />
+        </div>
+        <div class="hint" id="previewCalculo" style="margin-bottom:12px;"></div>
+        <button id="btnSalvarGitHub" class="primary" type="button">Salvar no GitHub (commit em dados.json)</button>
+        <div id="msgGitHub" class="msg-box hidden"></div>
+      </div>
+    </section>
+
     <section id="tab-schema" class="hidden">
       <div class="card">
         <details open>
@@ -244,6 +335,13 @@
       movimentacoes: []
     };
 
+    const LS_KEYS = {
+      owner: "gb2027_gh_owner",
+      repo: "gb2027_gh_repo",
+      branch: "gb2027_gh_branch",
+      token: "gb2027_gh_token"
+    };
+
     const fmtIntBRL = (v) =>
       new Intl.NumberFormat("pt-BR", {
         style: "currency",
@@ -286,6 +384,7 @@
     let chartAcumulado = null;
     let pollingTimer = null;
     let lastConsolidated = null;
+    let currentRawData = FALLBACK_DATA;
 
     function consolidarDados(raw) {
       const data = { ...FALLBACK_DATA, ...(raw || {}) };
@@ -302,80 +401,24 @@
         ? data.bancas_vigentes
         : FALLBACK_DATA.bancas_vigentes;
 
-      const bancasMap = new Map(
-        bancasBase.map((b) => [
-          b.banca,
-          {
+      const bancas = bancasBase
+        .map((b) => {
+          const sf = Number(b.saldo_final || 0);
+          return {
             banca: b.banca,
             saldo_inicial: Number(b.saldo_inicial || 0),
             depositos_mes: Number(b.depositos_mes || 0),
             saques_mes: Number(b.saques_mes || 0),
             resultado_mes: Number(b.resultado_mes || 0),
-            saldo_final: Number(b.saldo_final || 0),
-            status: Number(b.saldo_final || 0) > 0 ? "ativa" : "zerada"
-          }
-        ])
-      );
+            saldo_final: sf,
+            status: sf > 0.004 ? "ativa" : "zerada"
+          };
+        })
+        .sort((a, b) => b.saldo_final - a.saldo_final || a.banca.localeCompare(b.banca));
 
-      const porPeriodo = new Map(resumo.map((r) => [r.periodo, { ...r }]));
-      const movs = Array.isArray(data.movimentacoes) ? data.movimentacoes : [];
-
-      for (const m of movs) {
-        const periodo = m.periodo || data.meta?.periodo_vigente || "Dezembro";
-        const tipo = (m.tipo || "").toLowerCase();
-        const valor = Number(m.valor || 0);
-        const bancaNome = m.banca;
-
-        if (!porPeriodo.has(periodo)) {
-          porPeriodo.set(periodo, { periodo, depositos: 0, saques: 0, resultado: 0 });
-        }
-        const pEntry = porPeriodo.get(periodo);
-
-        if (bancaNome && !bancasMap.has(bancaNome)) {
-          bancasMap.set(bancaNome, {
-            banca: bancaNome,
-            saldo_inicial: 0,
-            depositos_mes: 0,
-            saques_mes: 0,
-            resultado_mes: 0,
-            saldo_final: 0,
-            status: "zerada"
-          });
-        }
-        const bEntry = bancaNome ? bancasMap.get(bancaNome) : null;
-
-        if (tipo === "deposito" || tipo === "depósito") {
-          pEntry.depositos += valor;
-          if (bEntry) {
-            bEntry.depositos_mes += valor;
-            bEntry.saldo_final += valor;
-          }
-        } else if (tipo === "saque") {
-          pEntry.saques += valor;
-          if (bEntry) {
-            bEntry.saques_mes += valor;
-            bEntry.saldo_final -= valor;
-          }
-        } else if (tipo === "lucro" || tipo === "prejuizo" || tipo === "resultado") {
-          const delta = tipo === "prejuizo" ? -Math.abs(valor) : valor;
-          pEntry.resultado += delta;
-          if (bEntry) {
-            bEntry.resultado_mes += delta;
-            bEntry.saldo_final += delta;
-          }
-        }
-
-        if (bEntry) {
-          bEntry.status = bEntry.saldo_final > 0.004 ? "ativa" : "zerada";
-        }
-      }
-
-      const periodos = Array.from(porPeriodo.values());
-      const bancas = Array.from(bancasMap.values()).sort((a, b) => b.saldo_final - a.saldo_final || a.banca.localeCompare(b.banca));
-
-      const depositosTotal = periodos.reduce((s, p) => s + p.depositos, 0);
-      const saquesTotal = periodos.reduce((s, p) => s + p.saques, 0);
-      const lucroTotal = periodos.reduce((s, p) => s + p.resultado, 0);
+      const depositosTotal = resumo.reduce((s, p) => s + p.depositos, 0);
+      const saquesTotal = resumo.reduce((s, p) => s + p.saques, 0);
+      const lucroTotal = resumo.reduce((s, p) => s + p.resultado, 0);
       const saldoAtual = bancas.reduce((s, b) => s + b.saldo_final, 0);
       const ativas = bancas.filter((b) => b.status === "ativa").length;
       const zeradas = bancas.filter((b) => b.status === "zerada").length;
@@ -389,9 +432,44 @@
         saldoAtual,
         ativas,
         zeradas,
-        periodos,
+        periodos: resumo,
         bancas
       };
+    }
+
+    function atualizarSelectBancas(bancas) {
+      const sel = document.getElementById("movBanca");
+      const atual = sel.value;
+      sel.innerHTML = bancas
+        .map((b) => `<option value="${b.banca}">${b.banca} (${fmtDecBRL(b.saldo_final)} • ${b.status === "zerada" ? "Zerada" : "Ativa"})</option>`)
+        .join("");
+      if (atual && bancas.some((b) => b.banca === atual)) sel.value = atual;
+      atualizarPreviewCalculo();
+    }
+
+    function atualizarPreviewCalculo() {
+      const novaBanca = document.getElementById("movNovaBanca").value.trim();
+      const banca = novaBanca || document.getElementById("movBanca").value;
+      const tipo = document.getElementById("movTipo").value;
+      const valor = Number(document.getElementById("movValor").value || 0);
+      const label = document.getElementById("labelMovValor");
+      const preview = document.getElementById("previewCalculo");
+      const bObj = lastConsolidated?.bancas.find((x) => x.banca === banca);
+      const saldoAtual = bObj ? bObj.saldo_final : 0;
+
+      if (tipo === "ajuste_saldo") {
+        label.textContent = "Novo saldo final (R$)";
+        if (document.getElementById("movValor").value === "") {
+          preview.textContent = `Saldo atual de ${banca}: ${fmtDecBRL(saldoAtual)}. Informe o novo saldo final.`;
+        } else {
+          const diff = Number((valor - saldoAtual).toFixed(2));
+          const sinal = diff >= 0 ? "+" : "";
+          preview.textContent = `Saldo atual de ${banca}: ${fmtDecBRL(saldoAtual)} → Novo: ${fmtDecBRL(valor)} (${sinal}${fmtDecBRL(diff)} em resultado).`;
+        }
+      } else {
+        label.textContent = "Valor (R$)";
+        preview.textContent = `Saldo atual de ${banca}: ${fmtDecBRL(saldoAtual)}. Tipo selecionado: ${tipo}.`;
+      }
     }
 
     function renderizarTabelaBancas() {
@@ -420,9 +498,10 @@
     }
 
     function renderizar(raw, origemLabel, isFallback) {
-      document.getElementById("preSchema").textContent = JSON.stringify(raw || FALLBACK_DATA, null, 2);
+      currentRawData = raw || FALLBACK_DATA;
+      document.getElementById("preSchema").textContent = JSON.stringify(currentRawData, null, 2);
 
-      const c = consolidarDados(raw);
+      const c = consolidarDados(currentRawData);
       lastConsolidated = c;
 
       document.getElementById("tituloPainel").textContent = c.titulo;
@@ -457,6 +536,7 @@
       `).join("");
 
       renderizarTabelaBancas();
+      atualizarSelectBancas(c.bancas);
 
       const labels = c.periodos.map((p) => p.periodo);
       const deps = c.periodos.map((p) => Math.round(p.depositos));
@@ -529,12 +609,206 @@
       if (ms > 0) pollingTimer = setInterval(carregarExterno, ms);
     }
 
+    function mostrarMsgGitHub(texto, isErro = false) {
+      const box = document.getElementById("msgGitHub");
+      box.textContent = texto;
+      box.classList.remove("hidden");
+      box.style.borderColor = isErro ? "rgba(239,68,68,0.6)" : "rgba(34,197,94,0.6)";
+    }
+
+    function base64EncodeUtf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach((b) => (bin += String.fromCharCode(b)));
+      return btoa(bin);
+    }
+
+    function base64DecodeUtf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    const round2 = (n) => Number((Number(n) || 0).toFixed(2));
+
+    async function salvarNoGitHub() {
+      const owner = document.getElementById("ghOwner").value.trim();
+      const repo = document.getElementById("ghRepo").value.trim();
+      const branch = document.getElementById("ghBranch").value.trim() || "main";
+      const token = document.getElementById("ghToken").value.trim();
+
+      const novaBanca = document.getElementById("movNovaBanca").value.trim();
+      const banca = novaBanca || document.getElementById("movBanca").value;
+      const tipoInput = document.getElementById("movTipo").value;
+      const valorRaw = document.getElementById("movValor").value;
+      const periodo = document.getElementById("movPeriodo").value.trim() || "Dezembro";
+      const descInput = document.getElementById("movDesc").value.trim();
+
+      if (!token) {
+        mostrarMsgGitHub("Cole seu Fine-grained PAT antes de salvar.", true);
+        return;
+      }
+      if (!banca) {
+        mostrarMsgGitHub("Selecione ou informe o nome da banca.", true);
+        return;
+      }
+      if (valorRaw === "" || isNaN(Number(valorRaw))) {
+        mostrarMsgGitHub("Informe um valor numérico válido.", true);
+        return;
+      }
+
+      const btn = document.getElementById("btnSalvarGitHub");
+      btn.disabled = true;
+      mostrarMsgGitHub("Lendo dados.json atual no GitHub...");
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/dados.json`;
+        const headers = {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28"
+        };
+
+        const getResp = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers });
+        if (!getResp.ok) throw new Error(`Falha ao ler dados.json (HTTP ${getResp.status}). Verifique PAT, owner e repo.`);
+        const fileData = await getResp.json();
+        const jsonAtual = JSON.parse(base64DecodeUtf8(fileData.content));
+
+        if (!Array.isArray(jsonAtual.bancas_vigentes)) jsonAtual.bancas_vigentes = [];
+        if (!Array.isArray(jsonAtual.resumo_mensal)) jsonAtual.resumo_mensal = [];
+        if (!Array.isArray(jsonAtual.movimentacoes)) jsonAtual.movimentacoes = [];
+
+        let bObj = jsonAtual.bancas_vigentes.find((x) => x.banca === banca);
+        if (!bObj) {
+          bObj = {
+            banca,
+            saldo_inicial: 0,
+            depositos_mes: 0,
+            saques_mes: 0,
+            saldo_final: 0,
+            resultado_mes: 0,
+            status: "zerada"
+          };
+          jsonAtual.bancas_vigentes.push(bObj);
+        }
+
+        let pObj = jsonAtual.resumo_mensal.find((x) => x.periodo === periodo);
+        if (!pObj) {
+          pObj = { periodo, depositos: 0, saques: 0, resultado: 0 };
+          jsonAtual.resumo_mensal.push(pObj);
+        }
+
+        const valorNum = Math.abs(Number(valorRaw));
+        let lancamento = null;
+
+        if (tipoInput === "deposito") {
+          bObj.depositos_mes = round2((bObj.depositos_mes || 0) + valorNum);
+          bObj.saldo_final = round2((bObj.saldo_final || 0) + valorNum);
+          pObj.depositos = round2((pObj.depositos || 0) + valorNum);
+          lancamento = { periodo, banca, tipo: "deposito", valor: valorNum, descricao: descInput || "Depósito via painel" };
+        } else if (tipoInput === "saque") {
+          bObj.saques_mes = round2((bObj.saques_mes || 0) + valorNum);
+          bObj.saldo_final = round2((bObj.saldo_final || 0) - valorNum);
+          pObj.saques = round2((pObj.saques || 0) + valorNum);
+          lancamento = { periodo, banca, tipo: "saque", valor: valorNum, descricao: descInput || "Saque via painel" };
+        } else if (tipoInput === "lucro") {
+          bObj.resultado_mes = round2((bObj.resultado_mes || 0) + valorNum);
+          bObj.saldo_final = round2((bObj.saldo_final || 0) + valorNum);
+          pObj.resultado = round2((pObj.resultado || 0) + valorNum);
+          lancamento = { periodo, banca, tipo: "lucro", valor: valorNum, descricao: descInput || "Lucro via painel" };
+        } else if (tipoInput === "prejuizo") {
+          bObj.resultado_mes = round2((bObj.resultado_mes || 0) - valorNum);
+          bObj.saldo_final = round2((bObj.saldo_final || 0) - valorNum);
+          pObj.resultado = round2((pObj.resultado || 0) - valorNum);
+          lancamento = { periodo, banca, tipo: "prejuizo", valor: valorNum, descricao: descInput || "Prejuízo via painel" };
+        } else {
+          const novoSaldo = Number(valorRaw);
+          const diff = round2(novoSaldo - (bObj.saldo_final || 0));
+          if (diff === 0) throw new Error(`O saldo de ${banca} já é ${fmtDecBRL(novoSaldo)}.`);
+          bObj.resultado_mes = round2((bObj.resultado_mes || 0) + diff);
+          bObj.saldo_final = round2(novoSaldo);
+          pObj.resultado = round2((pObj.resultado || 0) + diff);
+          lancamento = {
+            periodo,
+            banca,
+            tipo: diff >= 0 ? "lucro" : "prejuizo",
+            valor: Math.abs(diff),
+            descricao: descInput || `Ajuste de saldo para ${fmtDecBRL(novoSaldo)}`
+          };
+        }
+
+        bObj.status = (bObj.saldo_final || 0) > 0.004 ? "ativa" : "zerada";
+        jsonAtual.movimentacoes.push(lancamento);
+        if (jsonAtual.meta) {
+          jsonAtual.meta.saldo_total_dezembro = round2(
+            jsonAtual.bancas_vigentes.reduce((s, x) => s + (Number(x.saldo_final) || 0), 0)
+          );
+        }
+
+        const novoConteudo = JSON.stringify(jsonAtual, null, 2) + "\n";
+
+        mostrarMsgGitHub("Enviando commit para o GitHub...");
+        const putResp = await fetch(apiUrl, {
+          method: "PUT",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: `chore: atualiza ${banca} (${tipoInput}) em ${periodo}`,
+            content: base64EncodeUtf8(novoConteudo),
+            sha: fileData.sha,
+            branch
+          })
+        });
+
+        if (!putResp.ok) {
+          const errText = await putResp.text();
+          throw new Error(`Falha no commit (HTTP ${putResp.status}): ${errText}`);
+        }
+
+        renderizar(jsonAtual, "Atualizado e salvo no GitHub", false);
+        document.getElementById("movValor").value = "";
+        document.getElementById("movNovaBanca").value = "";
+        document.getElementById("movDesc").value = "";
+        atualizarPreviewCalculo();
+        mostrarMsgGitHub("Commit feito com sucesso! O GitHub Actions vai republicar o painel em ~30 segundos.");
+      } catch (err) {
+        mostrarMsgGitHub(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("ghOwner").value = localStorage.getItem(LS_KEYS.owner) || "claudivancassemiro-ui";
+    document.getElementById("ghRepo").value = localStorage.getItem(LS_KEYS.repo) || "gestao-bancas-2027";
+    document.getElementById("ghBranch").value = localStorage.getItem(LS_KEYS.branch) || "main";
+    document.getElementById("ghToken").value = localStorage.getItem(LS_KEYS.token) || "";
+
+    document.getElementById("btnSalvarToken").addEventListener("click", () => {
+      localStorage.setItem(LS_KEYS.owner, document.getElementById("ghOwner").value.trim());
+      localStorage.setItem(LS_KEYS.repo, document.getElementById("ghRepo").value.trim());
+      localStorage.setItem(LS_KEYS.branch, document.getElementById("ghBranch").value.trim());
+      localStorage.setItem(LS_KEYS.token, document.getElementById("ghToken").value.trim());
+      mostrarMsgGitHub("Configuração e token salvos apenas neste navegador.");
+    });
+
+    document.getElementById("btnLimparToken").addEventListener("click", () => {
+      localStorage.removeItem(LS_KEYS.token);
+      document.getElementById("ghToken").value = "";
+      mostrarMsgGitHub("Token removido deste navegador.");
+    });
+
+    document.getElementById("movBanca").addEventListener("change", atualizarPreviewCalculo);
+    document.getElementById("movNovaBanca").addEventListener("input", atualizarPreviewCalculo);
+    document.getElementById("movTipo").addEventListener("change", atualizarPreviewCalculo);
+    document.getElementById("movValor").addEventListener("input", atualizarPreviewCalculo);
+    document.getElementById("btnSalvarGitHub").addEventListener("click", salvarNoGitHub);
+
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const tab = btn.dataset.tab;
-        ["mensal", "bancas", "schema"].forEach((id) => {
+        ["mensal", "bancas", "atualizar", "schema"].forEach((id) => {
           document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tab);
         });
       });
