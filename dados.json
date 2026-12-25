@@ -1,83 +1,45 @@
 {
   "meta": {
-    "titulo": "Gestão Bet 2027",
+    "titulo": "Gestão Bet — Mês Vigente",
     "moeda": "BRL",
-    "periodo_historico": "Out-Dez 2026",
-    "abertura_mes": "Janeiro/2027",
-    "saldo_inicial_jan_2027": 1572.81
+    "periodo_vigente": "Dez/2026",
+    "incluir_bancas_zeradas": true
   },
-  "resumo_2026": {
-    "depositos": 4898,
+  "resumo_historico": {
+    "depositos": 4898.00,
     "saques": 4383.52,
     "lucro_liquido": 1058.33,
     "roi_percentual": 21.61,
-    "saldo_final_dez_2026": 1572.81,
     "casas_ativas": 12
   },
-  "bancas_abertura_jan_2027": [
-    {
-      "banca": "Parimatch",
-      "saldo_inicial": 536.97
-    },
-    {
-      "banca": "99play",
-      "saldo_inicial": 231.26
-    },
-    {
-      "banca": "BR365",
-      "saldo_inicial": 179.23
-    },
-    {
-      "banca": "Finta",
-      "saldo_inicial": 167.2
-    },
-    {
-      "banca": "Jogou",
-      "saldo_inicial": 96.4
-    },
-    {
-      "banca": "Betaro",
-      "saldo_inicial": 94.17
-    },
-    {
-      "banca": "4orbet",
-      "saldo_inicial": 90
-    },
-    {
-      "banca": "Giro Certo",
-      "saldo_inicial": 67.67
-    },
-    {
-      "banca": "Sorte Ganha",
-      "saldo_inicial": 51.02
-    },
-    {
-      "banca": "Betgreen",
-      "saldo_inicial": 40
-    },
-    {
-      "banca": "1Win",
-      "saldo_inicial": 13.78
-    },
-    {
-      "banca": "DollarPlay",
-      "saldo_inicial": 5.11
-    }
+  "bancas": [
+    { "banca": "Parimatch", "saldo_inicial": 536.97, "status": "ativa" },
+    { "banca": "99play", "saldo_inicial": 231.26, "status": "ativa" },
+    { "banca": "BR365", "saldo_inicial": 179.23, "status": "ativa" },
+    { "banca": "Finta", "saldo_inicial": 167.20, "status": "ativa" },
+    { "banca": "Jogou", "saldo_inicial": 96.40, "status": "ativa" },
+    { "banca": "Betaro", "saldo_inicial": 94.17, "status": "ativa" },
+    { "banca": "4orbet", "saldo_inicial": 90.00, "status": "ativa" },
+    { "banca": "Giro Certo", "saldo_inicial": 67.67, "status": "ativa" },
+    { "banca": "Sorte Ganha", "saldo_inicial": 51.02, "status": "ativa" },
+    { "banca": "Betgreen", "saldo_inicial": 40.00, "status": "ativa" },
+    { "banca": "1Win", "saldo_inicial": 13.78, "status": "ativa" },
+    { "banca": "DollarPlay", "saldo_inicial": 5.11, "status": "ativa" },
+    { "banca": "bet365", "saldo_inicial": 0.00, "status": "zerada" },
+    { "banca": "Sportingbet", "saldo_inicial": 0.00, "status": "zerada" },
+    { "banca": "Betano", "saldo_inicial": 0.00, "status": "zerada" },
+    { "banca": "KTO", "saldo_inicial": 0.00, "status": "zerada" },
+    { "banca": "Superbet", "saldo_inicial": 0.00, "status": "zerada" },
+    { "banca": "Novibet", "saldo_inicial": 0.00, "status": "zerada" },
+    { "banca": "FullTBet", "saldo_inicial": 0.00, "status": "zerada" }
   ],
   "movimentacoes": [
     {
-      "periodo": "Jan/2027",
+      "periodo": "Dez/2026",
       "banca": "Parimatch",
       "tipo": "lucro",
       "valor": 30.46,
       "descricao": "Ajuste de saldo para R$ 567,43"
-    },
-    {
-      "periodo": "Jan/2027",
-      "banca": "Parimatch",
-      "tipo": "prejuizo",
-      "valor": 20,
-      "descricao": "Ajuste de saldo para R$ 547,43"
     }
   ]
 }
