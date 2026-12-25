@@ -1,0 +1,1 @@
+# gestao-bancas-2027
