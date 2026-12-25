@@ -1,130 +1,46 @@
-{
-  "meta": {
-    "titulo": "Gestão Bet — Mês Vigente",
-    "moeda": "BRL",
-    "periodo_vigente": "Dez/2026",
-    "incluir_bancas_zeradas": true
-  },
-  "resumo_historico": {
-    "depositos": 4898,
-    "saques": 4383.52,
-    "lucro_liquido": 1058.33,
-    "roi_percentual": 21.61,
-    "casas_ativas": 12
-  },
-  "bancas": [
-    {
-      "banca": "Parimatch",
-      "saldo_inicial": 536.97,
-      "status": "ativa"
-    },
-    {
-      "banca": "99play",
-      "saldo_inicial": 231.26,
-      "status": "ativa"
-    },
-    {
-      "banca": "BR365",
-      "saldo_inicial": 179.23,
-      "status": "ativa"
-    },
-    {
-      "banca": "Finta",
-      "saldo_inicial": 167.2,
-      "status": "ativa"
-    },
-    {
-      "banca": "Jogou",
-      "saldo_inicial": 96.4,
-      "status": "ativa"
-    },
-    {
-      "banca": "Betaro",
-      "saldo_inicial": 94.17,
-      "status": "ativa"
-    },
-    {
-      "banca": "4orbet",
-      "saldo_inicial": 90,
-      "status": "ativa"
-    },
-    {
-      "banca": "Giro Certo",
-      "saldo_inicial": 67.67,
-      "status": "ativa"
-    },
-    {
-      "banca": "Sorte Ganha",
-      "saldo_inicial": 51.02,
-      "status": "ativa"
-    },
-    {
-      "banca": "Betgreen",
-      "saldo_inicial": 40,
-      "status": "ativa"
-    },
-    {
-      "banca": "1Win",
-      "saldo_inicial": 13.78,
-      "status": "ativa"
-    },
-    {
-      "banca": "DollarPlay",
-      "saldo_inicial": 5.11,
-      "status": "ativa"
-    },
-    {
-      "banca": "bet365",
-      "saldo_inicial": 0,
-      "status": "zerada"
-    },
-    {
-      "banca": "Sportingbet",
-      "saldo_inicial": 0,
-      "status": "zerada"
-    },
-    {
-      "banca": "Betano",
-      "saldo_inicial": 0,
-      "status": "zerada"
-    },
-    {
-      "banca": "KTO",
-      "saldo_inicial": 0,
-      "status": "zerada"
-    },
-    {
-      "banca": "Superbet",
-      "saldo_inicial": 0,
-      "status": "zerada"
-    },
-    {
-      "banca": "Novibet",
-      "saldo_inicial": 0,
-      "status": "zerada"
-    },
-    {
-      "banca": "FullTBet",
-      "saldo_inicial": 0,
-      "status": "zerada"
-    }
-  ],
-  "movimentacoes": [
-    {
-      "periodo": "Dez/2026",
-      "banca": "Parimatch",
-      "tipo": "lucro",
-      "valor": 30.46,
-      "descricao": "Ajuste de saldo para R$ 567,43"
-    }
-  ],
-  "resumo_mensal": [
-    {
-      "ano": 2026,
-      "periodo": "Dezembro",
-      "depositos": 0,
-      "saques": 0,
-      "resultado": 0
-    }
-  ]
-}
+const num = (v) => {
+        if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+        if (typeof v === "string") {
+          const limpo = v.replace(/[R$\s]/g, "").replace(/\./g, "").replace(",", ".");
+          const n = Number(limpo);
+          return Number.isFinite(n) ? n : 0;
+        }
+        return 0;
+      };
+
+      function aplicarJsonExterno(json) {
+        if (!json || typeof json !== "object") return;
+        const vigAno = Number((json.meta && json.meta.ano_vigente) || 2026);
+        const listaResumo = json.resumo_mensal || json.resumo || json.periodos;
+
+        if (Array.isArray(listaResumo) && listaResumo.length) {
+          const map = new Map();
+          for (const r of listaResumo) {
+            if (!r) continue;
+            const p = normPeriodo(r.periodo || r.mes || r.nome, r.ano || vigAno);
+            if (!map.has(p.chave)) {
+              map.set(p.chave, { ano: p.ano, periodo: p.mes, chave: p.chave, depositos: 0, saques: 0, resultado: 0 });
+            }
+            const e = map.get(p.chave);
+            const dep = r.depositos ?? r.depositos_mes ?? r.total_depositos ?? 0;
+            const saq = r.saques ?? r.saques_mes ?? r.total_saques ?? 0;
+            const res = r.resultado ?? r.resultado_mes ?? r.lucro ?? 0;
+            e.depositos = round2(e.depositos + num(dep));
+            e.saques = round2(e.saques + num(saq));
+            e.resultado = round2(e.resultado + num(res));
+          }
+          const temValores = Array.from(map.values()).some((x) => x.depositos || x.saques || x.resultado);
+          if (map.size && temValores) DADOS.resumo = Array.from(map.values());
+        }
+
+        const vigMes = normPeriodo((json.meta && json.meta.periodo_vigente) || "Dezembro", vigAno).mes;
+        const vigChave = vigAno + "-" + vigMes;
+        if (Array.isArray(json.bancas_vigentes) && json.bancas_vigentes.length) {
+          DADOS.bancasPorChave[vigChave] = json.bancas_vigentes;
+        }
+        if (json.historico_bancas && typeof json.historico_bancas === "object") {
+          for (const [k, v] of Object.entries(json.historico_bancas)) {
+            if (Array.isArray(v) && v.length) DADOS.bancasPorChave[normPeriodo(k, vigAno).chave] = v;
+          }
+        }
+      }
