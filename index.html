@@ -242,7 +242,7 @@
         resumo: [
           { ano: 2026, periodo: "Outubro", chave: "2026-Outubro", depositos: 835, saques: 851.44, resultado: 206.1 },
           { ano: 2026, periodo: "Novembro", chave: "2026-Novembro", depositos: 2515, saques: 1785.98, resultado: 635.4 },
-          { ano: 2026, periodo: "Dezembro", chave: "2026-Dezembro", depositos: 1548, saques: 1746.1, resultado: 227.29 }
+          { ano: 2026, periodo: "Dezembro", chave: "2026-Dezembro", depositos: 1648, saques: 1746.1, resultado: 172.4 }
         ],
         bancasPorChave: {
           "2026-Dezembro": [
@@ -255,14 +255,14 @@
             { banca: "4orbet", saldo_inicial: 0, depositos_mes: 100, saques_mes: 0, saldo_final: 90, resultado_mes: -10 },
             { banca: "Giro Certo", saldo_inicial: 67.67, depositos_mes: 0, saques_mes: 0, saldo_final: 67.67, resultado_mes: 0 },
             { banca: "Sorte Ganha", saldo_inicial: 51.02, depositos_mes: 0, saques_mes: 0, saldo_final: 51.02, resultado_mes: 0 },
+            { banca: "Stake", saldo_inicial: 439.93, depositos_mes: 100, saques_mes: 419.17, saldo_final: 45.11, resultado_mes: -75.65 },
             { banca: "Betgreen", saldo_inicial: 0, depositos_mes: 20, saques_mes: 0, saldo_final: 40, resultado_mes: 20 },
             { banca: "1Win", saldo_inicial: 63.58, depositos_mes: 0, saques_mes: 0, saldo_final: 13.78, resultado_mes: -49.8 },
             { banca: "DollarPlay", saldo_inicial: 0, depositos_mes: 100, saques_mes: 0, saldo_final: 5.11, resultado_mes: -94.89 },
             { banca: "Alta Stake", saldo_inicial: 51.06, depositos_mes: 0, saques_mes: 51.06, saldo_final: 0, resultado_mes: 0 },
             { banca: "Bingo em Casa", saldo_inicial: 0, depositos_mes: 150, saques_mes: 285.87, saldo_final: 0, resultado_mes: 135.87 },
             { banca: "CampeonBet", saldo_inicial: 292.08, depositos_mes: 0, saques_mes: 0, saldo_final: 0, resultado_mes: -292.08 },
-            { banca: "Futamina", saldo_inicial: 12.9, depositos_mes: 0, saques_mes: 0, saldo_final: 0, resultado_mes: -12.9 },
-            { banca: "Stake", saldo_inicial: 439.93, depositos_mes: 0, saques_mes: 419.17, saldo_final: 0, resultado_mes: -20.76 }
+            { banca: "Futamina", saldo_inicial: 12.9, depositos_mes: 0, saques_mes: 0, saldo_final: 0, resultado_mes: -12.9 }
           ],
           "2026-Novembro": [
             { banca: "Parimatch", saldo_inicial: 146.08, depositos_mes: 850, saques_mes: 1200, saldo_final: 197.75, resultado_mes: 401.67 },
@@ -494,17 +494,20 @@
           const per = document.getElementById("seletorPeriodo").value;
           const resumoAno = ano === "__TODOS_ANOS__" ? DADOS.resumo : DADOS.resumo.filter((r) => String(r.ano) === ano);
           const resumoPer = per === "__TODOS__" ? resumoAno : resumoAno.filter((r) => r.periodo === per);
-          const bancasVig = getBancas(DADOS.vigChave);
+
+          const chaveSelecionada = (ano === "__TODOS_ANOS__" ? "2026" : ano) + "-" + per;
+          const temHistoricoMes = per !== "__TODOS__" && Array.isArray(DADOS.bancasPorChave[chaveSelecionada]) && DADOS.bancasPorChave[chaveSelecionada].length > 0;
+          const bancasSaldo = temHistoricoMes ? getBancas(chaveSelecionada) : getBancas(DADOS.vigChave);
 
           const dep = resumoPer.reduce((s, r) => s + r.depositos, 0);
           const saq = resumoPer.reduce((s, r) => s + r.saques, 0);
           const res = resumoPer.reduce((s, r) => s + r.resultado, 0);
           const acc = resumoAno.reduce((s, r) => s + r.resultado, 0);
-          const saldo = bancasVig.reduce((s, b) => s + b.saldo_final, 0);
-          const ativas = bancasVig.filter((b) => b.status === "ativa").length;
+          const saldo = bancasSaldo.reduce((s, b) => s + b.saldo_final, 0);
+          const ativas = bancasSaldo.filter((b) => b.status === "ativa").length;
 
-          document.getElementById("subtituloPainel").textContent = `Ano: ${ano === "__TODOS_ANOS__" ? "Todos" : ano} • Período: ${per === "__TODOS__" ? "Todos" : per} • ${bancasVig.length} bancas`;
-          document.getElementById("labelKpiSaldo").textContent = `Saldo Consolidado (${per === "__TODOS__" ? "Todos" : per.slice(0, 3)})`;
+          document.getElementById("subtituloPainel").textContent = `Ano: ${ano === "__TODOS_ANOS__" ? "Todos" : ano} • Período: ${per === "__TODOS__" ? "Todos" : per} • ${bancasSaldo.length} bancas`;
+          document.getElementById("labelKpiSaldo").textContent = `Saldo Consolidado (${per === "__TODOS__" ? "Atual" : per.slice(0, 3)})`;
           document.getElementById("labelKpiLucro").textContent = per === "__TODOS__" ? "Lucro Acumulado" : `Resultado (${per})`;
           document.getElementById("labelKpiDep").textContent = `Depósitos (${per === "__TODOS__" ? "Todos" : per})`;
           document.getElementById("labelKpiSaq").textContent = `Saques (${per === "__TODOS__" ? "Todos" : per})`;
@@ -512,7 +515,7 @@
           document.getElementById("kpiLucro").textContent = fmtInt(res);
           document.getElementById("kpiDepositos").textContent = fmtInt(dep);
           document.getElementById("kpiSaques").textContent = fmtInt(saq);
-          document.getElementById("kpiCasas").textContent = `${ativas} / ${bancasVig.length - ativas}`;
+          document.getElementById("kpiCasas").textContent = `${ativas} / ${bancasSaldo.length - ativas}`;
           document.getElementById("badgeAcumulado").textContent = `Acumulado: ${fmtInt(acc)}`;
 
           document.getElementById("tbodyMensal").innerHTML = resumoAno.map((r) => `<tr style="${per !== "__TODOS__" && r.periodo === per ? "background:rgba(79,124,172,0.1);" : ""}"><td>${esc(r.ano)}</td><td><strong>${esc(r.periodo)}</strong></td><td class="right">${fmtInt(r.depositos)}</td><td class="right">${fmtInt(r.saques)}</td><td class="right ${r.resultado > 0 ? "pos" : (r.resultado < 0 ? "neg" : "")}">${fmtInt(r.resultado)}</td></tr>`).join("");
