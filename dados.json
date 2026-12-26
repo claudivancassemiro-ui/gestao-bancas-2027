@@ -22,331 +22,39 @@
     {
       "ano": 2026,
       "periodo": "Dezembro",
-      "depositos": 1548,
+      "depositos": 1648,
       "saques": 1746.1,
-      "resultado": 227.29
+      "resultado": 284.46
     }
   ],
   "bancas_vigentes": [
-    {
-      "banca": "Parimatch",
-      "saldo_inicial": 197.75,
-      "depositos_mes": 500,
-      "saques_mes": 450,
-      "saldo_final": 547.43,
-      "resultado_mes": 299.68
-    },
-    {
-      "banca": "99play",
-      "saldo_inicial": 0,
-      "depositos_mes": 400,
-      "saques_mes": 300,
-      "saldo_final": 231.26,
-      "resultado_mes": 131.26
-    },
-    {
-      "banca": "BR365",
-      "saldo_inicial": 190.09,
-      "depositos_mes": 100,
-      "saques_mes": 100,
-      "saldo_final": 179.23,
-      "resultado_mes": -10.86
-    },
-    {
-      "banca": "Finta",
-      "saldo_inicial": 123,
-      "depositos_mes": 0,
-      "saques_mes": 0,
-      "saldo_final": 167.2,
-      "resultado_mes": 44.2
-    },
-    {
-      "banca": "Jogou",
-      "saldo_inicial": 65,
-      "depositos_mes": 50,
-      "saques_mes": 50,
-      "saldo_final": 96.4,
-      "resultado_mes": 31.4
-    },
-    {
-      "banca": "Betaro",
-      "saldo_inicial": 0,
-      "depositos_mes": 128,
-      "saques_mes": 90,
-      "saldo_final": 94.17,
-      "resultado_mes": 56.17
-    },
-    {
-      "banca": "4orbet",
-      "saldo_inicial": 0,
-      "depositos_mes": 100,
-      "saques_mes": 0,
-      "saldo_final": 90,
-      "resultado_mes": -10
-    },
-    {
-      "banca": "Giro Certo",
-      "saldo_inicial": 67.67,
-      "depositos_mes": 0,
-      "saques_mes": 0,
-      "saldo_final": 67.67,
-      "resultado_mes": 0
-    },
-    {
-      "banca": "Sorte Ganha",
-      "saldo_inicial": 51.02,
-      "depositos_mes": 0,
-      "saques_mes": 0,
-      "saldo_final": 51.02,
-      "resultado_mes": 0
-    },
-    {
-      "banca": "Betgreen",
-      "saldo_inicial": 0,
-      "depositos_mes": 20,
-      "saques_mes": 0,
-      "saldo_final": 40,
-      "resultado_mes": 20
-    },
-    {
-      "banca": "1Win",
-      "saldo_inicial": 63.58,
-      "depositos_mes": 0,
-      "saques_mes": 0,
-      "saldo_final": 13.78,
-      "resultado_mes": -49.8
-    },
-    {
-      "banca": "DollarPlay",
-      "saldo_inicial": 0,
-      "depositos_mes": 100,
-      "saques_mes": 0,
-      "saldo_final": 5.11,
-      "resultado_mes": -94.89
-    },
-    {
-      "banca": "Alta Stake",
-      "saldo_inicial": 51.06,
-      "depositos_mes": 0,
-      "saques_mes": 51.06,
-      "saldo_final": 0,
-      "resultado_mes": 0
-    },
-    {
-      "banca": "Bingo em Casa",
-      "saldo_inicial": 0,
-      "depositos_mes": 150,
-      "saques_mes": 285.87,
-      "saldo_final": 0,
-      "resultado_mes": 135.87
-    },
-    {
-      "banca": "CampeonBet",
-      "saldo_inicial": 292.08,
-      "depositos_mes": 0,
-      "saques_mes": 0,
-      "saldo_final": 0,
-      "resultado_mes": -292.08
-    },
-    {
-      "banca": "Futamina",
-      "saldo_inicial": 12.9,
-      "depositos_mes": 0,
-      "saques_mes": 0,
-      "saldo_final": 0,
-      "resultado_mes": -12.9
-    },
-    {
-      "banca": "Stake",
-      "saldo_inicial": 439.93,
-      "depositos_mes": 0,
-      "saques_mes": 419.17,
-      "saldo_final": 0,
-      "resultado_mes": -20.76
-    }
+    { "banca": "Parimatch", "saldo_inicial": 197.75, "depositos_mes": 500, "saques_mes": 450, "saldo_final": 568.83, "resultado_mes": 321.08 },
+    { "banca": "99play", "saldo_inicial": 0, "depositos_mes": 400, "saques_mes": 300, "saldo_final": 231.26, "resultado_mes": 131.26 },
+    { "banca": "BR365", "saldo_inicial": 190.09, "depositos_mes": 100, "saques_mes": 100, "saldo_final": 209.23, "resultado_mes": 19.14 },
+    { "banca": "Finta", "saldo_inicial": 123, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 179.2, "resultado_mes": 56.2 },
+    { "banca": "Jogou", "saldo_inicial": 65, "depositos_mes": 50, "saques_mes": 50, "saldo_final": 96.4, "resultado_mes": 31.4 },
+    { "banca": "Betaro", "saldo_inicial": 0, "depositos_mes": 128, "saques_mes": 90, "saldo_final": 94.17, "resultado_mes": 56.17 },
+    { "banca": "4orbet", "saldo_inicial": 0, "depositos_mes": 100, "saques_mes": 0, "saldo_final": 90, "resultado_mes": -10 },
+    { "banca": "Stake", "saldo_inicial": 439.93, "depositos_mes": 100, "saques_mes": 419.17, "saldo_final": 76.77, "resultado_mes": -43.99 },
+    { "banca": "Giro Certo", "saldo_inicial": 67.67, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 67.67, "resultado_mes": 0 },
+    { "banca": "Betgreen", "saldo_inicial": 0, "depositos_mes": 20, "saques_mes": 0, "saldo_final": 51.2, "resultado_mes": 31.2 },
+    { "banca": "Sorte Ganha", "saldo_inicial": 51.02, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 51.02, "resultado_mes": 0 },
+    { "banca": "1Win", "saldo_inicial": 63.58, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 13.78, "resultado_mes": -49.8 },
+    { "banca": "DollarPlay", "saldo_inicial": 0, "depositos_mes": 100, "saques_mes": 0, "saldo_final": 5.11, "resultado_mes": -94.89 },
+    { "banca": "Alta Stake", "saldo_inicial": 51.06, "depositos_mes": 0, "saques_mes": 51.06, "saldo_final": 0, "resultado_mes": 0 },
+    { "banca": "Bingo em Casa", "saldo_inicial": 0, "depositos_mes": 150, "saques_mes": 285.87, "saldo_final": 0, "resultado_mes": 135.87 },
+    { "banca": "CampeonBet", "saldo_inicial": 292.08, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 0, "resultado_mes": -292.08 },
+    { "banca": "Futamina", "saldo_inicial": 12.9, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 0, "resultado_mes": -12.9 }
   ],
   "historico_bancas": {
-    "2026-Dezembro": [
-      {
-        "banca": "Parimatch",
-        "saldo_inicial": 197.75,
-        "depositos_mes": 500,
-        "saques_mes": 450,
-        "saldo_final": 547.43,
-        "resultado_mes": 299.68
-      },
-      {
-        "banca": "99play",
-        "saldo_inicial": 0,
-        "depositos_mes": 400,
-        "saques_mes": 300,
-        "saldo_final": 231.26,
-        "resultado_mes": 131.26
-      },
-      {
-        "banca": "BR365",
-        "saldo_inicial": 190.09,
-        "depositos_mes": 100,
-        "saques_mes": 100,
-        "saldo_final": 179.23,
-        "resultado_mes": -10.86
-      },
-      {
-        "banca": "Finta",
-        "saldo_inicial": 123,
-        "depositos_mes": 0,
-        "saques_mes": 0,
-        "saldo_final": 167.2,
-        "resultado_mes": 44.2
-      },
-      {
-        "banca": "Jogou",
-        "saldo_inicial": 65,
-        "depositos_mes": 50,
-        "saques_mes": 50,
-        "saldo_final": 96.4,
-        "resultado_mes": 31.4
-      },
-      {
-        "banca": "Betaro",
-        "saldo_inicial": 0,
-        "depositos_mes": 128,
-        "saques_mes": 90,
-        "saldo_final": 94.17,
-        "resultado_mes": 56.17
-      },
-      {
-        "banca": "4orbet",
-        "saldo_inicial": 0,
-        "depositos_mes": 100,
-        "saques_mes": 0,
-        "saldo_final": 90,
-        "resultado_mes": -10
-      },
-      {
-        "banca": "Giro Certo",
-        "saldo_inicial": 67.67,
-        "depositos_mes": 0,
-        "saques_mes": 0,
-        "saldo_final": 67.67,
-        "resultado_mes": 0
-      },
-      {
-        "banca": "Sorte Ganha",
-        "saldo_inicial": 51.02,
-        "depositos_mes": 0,
-        "saques_mes": 0,
-        "saldo_final": 51.02,
-        "resultado_mes": 0
-      },
-      {
-        "banca": "Betgreen",
-        "saldo_inicial": 0,
-        "depositos_mes": 20,
-        "saques_mes": 0,
-        "saldo_final": 40,
-        "resultado_mes": 20
-      },
-      {
-        "banca": "1Win",
-        "saldo_inicial": 63.58,
-        "depositos_mes": 0,
-        "saques_mes": 0,
-        "saldo_final": 13.78,
-        "resultado_mes": -49.8
-      },
-      {
-        "banca": "DollarPlay",
-        "saldo_inicial": 0,
-        "depositos_mes": 100,
-        "saques_mes": 0,
-        "saldo_final": 5.11,
-        "resultado_mes": -94.89
-      },
-      {
-        "banca": "Alta Stake",
-        "saldo_inicial": 51.06,
-        "depositos_mes": 0,
-        "saques_mes": 51.06,
-        "saldo_final": 0,
-        "resultado_mes": 0
-      },
-      {
-        "banca": "Bingo em Casa",
-        "saldo_inicial": 0,
-        "depositos_mes": 150,
-        "saques_mes": 285.87,
-        "saldo_final": 0,
-        "resultado_mes": 135.87
-      },
-      {
-        "banca": "CampeonBet",
-        "saldo_inicial": 292.08,
-        "depositos_mes": 0,
-        "saques_mes": 0,
-        "saldo_final": 0,
-        "resultado_mes": -292.08
-      },
-      {
-        "banca": "Futamina",
-        "saldo_inicial": 12.9,
-        "depositos_mes": 0,
-        "saques_mes": 0,
-        "saldo_final": 0,
-        "resultado_mes": -12.9
-      },
-      {
-        "banca": "Stake",
-        "saldo_inicial": 439.93,
-        "depositos_mes": 0,
-        "saques_mes": 419.17,
-        "saldo_final": 0,
-        "resultado_mes": -20.76
-      }
-    ],
     "2026-Novembro": [
-      {
-        "banca": "Parimatch",
-        "saldo_inicial": 146.08,
-        "depositos_mes": 850,
-        "saques_mes": 1200,
-        "saldo_final": 197.75,
-        "resultado_mes": 401.67
-      },
-      {
-        "banca": "Stake",
-        "saldo_inicial": 43.58,
-        "depositos_mes": 515,
-        "saques_mes": 43.58,
-        "saldo_final": 439.93,
-        "resultado_mes": -75.07
-      },
-      {
-        "banca": "CampeonBet",
-        "saldo_inicial": 0,
-        "depositos_mes": 220,
-        "saques_mes": 400,
-        "saldo_final": 292.08,
-        "resultado_mes": 472.08
-      }
+      { "banca": "Parimatch", "saldo_inicial": 146.08, "depositos_mes": 850, "saques_mes": 1200, "saldo_final": 197.75, "resultado_mes": 401.67 },
+      { "banca": "Stake", "saldo_inicial": 43.58, "depositos_mes": 515, "saques_mes": 43.58, "saldo_final": 439.93, "resultado_mes": -75.07 },
+      { "banca": "CampeonBet", "saldo_inicial": 0, "depositos_mes": 220, "saques_mes": 400, "saldo_final": 292.08, "resultado_mes": 472.08 }
     ],
     "2026-Outubro": [
-      {
-        "banca": "Parimatch",
-        "saldo_inicial": 0,
-        "depositos_mes": 610,
-        "saques_mes": 200,
-        "saldo_final": 146.08,
-        "resultado_mes": -263.92
-      },
-      {
-        "banca": "Stake",
-        "saldo_inicial": 0,
-        "depositos_mes": 225,
-        "saques_mes": 651.44,
-        "saldo_final": 43.58,
-        "resultado_mes": 470.02
-      }
+      { "banca": "Parimatch", "saldo_inicial": 0, "depositos_mes": 610, "saques_mes": 200, "saldo_final": 146.08, "resultado_mes": -263.92 },
+      { "banca": "Stake", "saldo_inicial": 0, "depositos_mes": 225, "saques_mes": 651.44, "saldo_final": 43.58, "resultado_mes": 470.02 }
     ]
   }
 }
