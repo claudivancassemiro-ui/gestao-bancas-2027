@@ -22,35 +22,43 @@
     {
       "ano": 2026,
       "periodo": "Dezembro",
-      "depositos": 1648,
+      "depositos": 1898,
       "saques": 2246.12,
-      "resultado": 681.42
+      "resultado": 731.96
     }
   ],
   "bancas_vigentes": [
     {
       "banca": "Parimatch",
       "saldo_inicial": 197.75,
-      "depositos_mes": 500,
+      "depositos_mes": 750,
       "saques_mes": 850,
-      "saldo_final": 146.33,
+      "saldo_final": 396.33,
       "resultado_mes": 298.58
-    },
-    {
-      "banca": "99play",
-      "saldo_inicial": 0,
-      "depositos_mes": 400,
-      "saques_mes": 300,
-      "saldo_final": 312.76,
-      "resultado_mes": 212.76
     },
     {
       "banca": "BR365",
       "saldo_inicial": 190.09,
       "depositos_mes": 100,
       "saques_mes": 100,
-      "saldo_final": 179.23,
-      "resultado_mes": -10.86
+      "saldo_final": 246.47,
+      "resultado_mes": 56.38
+    },
+    {
+      "banca": "99play",
+      "saldo_inicial": 0,
+      "depositos_mes": 400,
+      "saques_mes": 300,
+      "saldo_final": 233.06,
+      "resultado_mes": 133.06
+    },
+    {
+      "banca": "4orbet",
+      "saldo_inicial": 0,
+      "depositos_mes": 100,
+      "saques_mes": 0,
+      "saldo_final": 229.52,
+      "resultado_mes": 129.52
     },
     {
       "banca": "Finta",
@@ -59,14 +67,6 @@
       "saques_mes": 0,
       "saldo_final": 167.2,
       "resultado_mes": 44.2
-    },
-    {
-      "banca": "4orbet",
-      "saldo_inicial": 0,
-      "depositos_mes": 100,
-      "saques_mes": 0,
-      "saldo_final": 166.52,
-      "resultado_mes": 66.52
     },
     {
       "banca": "Betaro",
@@ -170,26 +170,34 @@
       {
         "banca": "Parimatch",
         "saldo_inicial": 197.75,
-        "depositos_mes": 500,
+        "depositos_mes": 750,
         "saques_mes": 850,
-        "saldo_final": 146.33,
+        "saldo_final": 396.33,
         "resultado_mes": 298.58
-      },
-      {
-        "banca": "99play",
-        "saldo_inicial": 0,
-        "depositos_mes": 400,
-        "saques_mes": 300,
-        "saldo_final": 312.76,
-        "resultado_mes": 212.76
       },
       {
         "banca": "BR365",
         "saldo_inicial": 190.09,
         "depositos_mes": 100,
         "saques_mes": 100,
-        "saldo_final": 179.23,
-        "resultado_mes": -10.86
+        "saldo_final": 246.47,
+        "resultado_mes": 56.38
+      },
+      {
+        "banca": "99play",
+        "saldo_inicial": 0,
+        "depositos_mes": 400,
+        "saques_mes": 300,
+        "saldo_final": 233.06,
+        "resultado_mes": 133.06
+      },
+      {
+        "banca": "4orbet",
+        "saldo_inicial": 0,
+        "depositos_mes": 100,
+        "saques_mes": 0,
+        "saldo_final": 229.52,
+        "resultado_mes": 129.52
       },
       {
         "banca": "Finta",
@@ -198,14 +206,6 @@
         "saques_mes": 0,
         "saldo_final": 167.2,
         "resultado_mes": 44.2
-      },
-      {
-        "banca": "4orbet",
-        "saldo_inicial": 0,
-        "depositos_mes": 100,
-        "saques_mes": 0,
-        "saldo_final": 166.52,
-        "resultado_mes": 66.52
       },
       {
         "banca": "Betaro",
@@ -350,3 +350,6 @@
     ]
   }
 }
+```[cite: 1]
+
+Ao fazer o *commit* no `dados.json` do GitHub, lembre-se de limpar o *override* local no painel para que o site leia o arquivo recém-publicado[cite: 1].
