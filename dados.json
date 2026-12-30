@@ -24,7 +24,7 @@
       "periodo": "Dezembro",
       "depositos": 1648,
       "saques": 2246.12,
-      "resultado": 672.42
+      "resultado": 681.42
     }
   ],
   "bancas_vigentes": [
@@ -93,20 +93,20 @@
       "resultado_mes": -28.03
     },
     {
+      "banca": "Bingo em Casa",
+      "saldo_inicial": 0,
+      "depositos_mes": 150,
+      "saques_mes": 285.87,
+      "saldo_final": 71.2,
+      "resultado_mes": 207.07
+    },
+    {
       "banca": "Giro Certo",
       "saldo_inicial": 67.67,
       "depositos_mes": 0,
       "saques_mes": 0,
       "saldo_final": 67.67,
       "resultado_mes": 0
-    },
-    {
-      "banca": "Bingo em Casa",
-      "saldo_inicial": 0,
-      "depositos_mes": 150,
-      "saques_mes": 285.87,
-      "saldo_final": 62.2,
-      "resultado_mes": 198.07
     },
     {
       "banca": "Betgreen",
@@ -232,20 +232,20 @@
         "resultado_mes": -28.03
       },
       {
+        "banca": "Bingo em Casa",
+        "saldo_inicial": 0,
+        "depositos_mes": 150,
+        "saques_mes": 285.87,
+        "saldo_final": 71.2,
+        "resultado_mes": 207.07
+      },
+      {
         "banca": "Giro Certo",
         "saldo_inicial": 67.67,
         "depositos_mes": 0,
         "saques_mes": 0,
         "saldo_final": 67.67,
         "resultado_mes": 0
-      },
-      {
-        "banca": "Bingo em Casa",
-        "saldo_inicial": 0,
-        "depositos_mes": 150,
-        "saques_mes": 285.87,
-        "saldo_final": 62.2,
-        "resultado_mes": 198.07
       },
       {
         "banca": "Betgreen",
