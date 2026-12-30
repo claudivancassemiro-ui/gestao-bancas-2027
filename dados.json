@@ -350,5 +350,3 @@
     ]
   }
 }
-
-Ao fazer o *commit* no `dados.json` do GitHub, lembre-se de limpar o *override* local no painel para que o site leia o arquivo recém-publicado[cite: 1].
