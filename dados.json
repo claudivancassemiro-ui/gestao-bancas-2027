@@ -29,7 +29,7 @@
     {
       "ano": 2027,
       "periodo": "Janeiro",
-      "depositos": 40,
+      "depositos": 140,
       "saques": 96.45,
       "resultado": 83.8
     }
@@ -110,9 +110,9 @@
     {
       "banca": "Stake",
       "saldo_inicial": 96.45,
-      "depositos_mes": 0,
+      "depositos_mes": 100,
       "saques_mes": 96.45,
-      "saldo_final": 0,
+      "saldo_final": 100,
       "resultado_mes": 0
     },
     {
@@ -447,9 +447,9 @@
       {
         "banca": "Stake",
         "saldo_inicial": 96.45,
-        "depositos_mes": 0,
+        "depositos_mes": 100,
         "saques_mes": 96.45,
-        "saldo_final": 0,
+        "saldo_final": 100,
         "resultado_mes": 0
       },
       {
@@ -545,6 +545,13 @@
       "banca": "Superbet",
       "saldo": 139,
       "deposito": 0,
+      "saque": 0
+    },
+    {
+      "data": "2027-01-01",
+      "banca": "Stake",
+      "saldo": 100,
+      "deposito": 100,
       "saque": 0
     }
   ]
