@@ -90,7 +90,7 @@
     <header>
       <div>
         <h1>Gestão Bet</h1>
-        <div class="subtitle" id="subtituloPainel">Ano: 2026 • Período: Dezembro • 17 bancas</div>
+        <div class="subtitle" id="subtituloPainel">Ano: 2027 • Período: Janeiro • 17 bancas</div>
       </div>
       <div class="header-filters">
         <select id="seletorAno">
@@ -216,7 +216,7 @@
 
   <script>
     (function () {
-      const LS_JSON = "gb2027_dados_json_override";
+      const LS_JSON = "gb_dados_override_v2";
       const C = {
         dep: "#4f7cac",
         saq: "#c48b3f",
@@ -238,40 +238,60 @@
       let ultimoJsonBruto = null;
 
       const DADOS = {
-        vigChave: "2026-Dezembro",
+        vigChave: "2027-Janeiro",
         resumo: [
-          { ano: 2026, periodo: "Outubro", chave: "2026-Outubro", depositos: 835, saques: 851.44, resultado: 206.1 },
-          { ano: 2026, periodo: "Novembro", chave: "2026-Novembro", depositos: 2515, saques: 1785.98, resultado: 635.4 },
-          { ano: 2026, periodo: "Dezembro", chave: "2026-Dezembro", depositos: 1648, saques: 1746.1, resultado: 172.4 }
+          {"ano": 2026, "periodo": "Outubro", "chave": "2026-Outubro", "depositos": 835, "saques": 851.44, "resultado": 206.1},
+          {"ano": 2026, "periodo": "Novembro", "chave": "2026-Novembro", "depositos": 2515, "saques": 1785.98, "resultado": 635.4},
+          {"ano": 2026, "periodo": "Dezembro", "chave": "2026-Dezembro", "depositos": 1998, "saques": 1842.5, "resultado": 95.26},
+          {"ano": 2027, "periodo": "Janeiro", "chave": "2027-Janeiro", "depositos": 0, "saques": 0, "resultado": 0}
         ],
         bancasPorChave: {
-          "2026-Dezembro": [
-            { banca: "Parimatch", saldo_inicial: 197.75, depositos_mes: 500, saques_mes: 450, saldo_final: 547.43, resultado_mes: 299.68 },
-            { banca: "99play", saldo_inicial: 0, depositos_mes: 400, saques_mes: 300, saldo_final: 231.26, resultado_mes: 131.26 },
-            { banca: "BR365", saldo_inicial: 190.09, depositos_mes: 100, saques_mes: 100, saldo_final: 179.23, resultado_mes: -10.86 },
-            { banca: "Finta", saldo_inicial: 123, depositos_mes: 0, saques_mes: 0, saldo_final: 167.2, resultado_mes: 44.2 },
-            { banca: "Jogou", saldo_inicial: 65, depositos_mes: 50, saques_mes: 50, saldo_final: 96.4, resultado_mes: 31.4 },
-            { banca: "Betaro", saldo_inicial: 0, depositos_mes: 128, saques_mes: 90, saldo_final: 94.17, resultado_mes: 56.17 },
-            { banca: "4orbet", saldo_inicial: 0, depositos_mes: 100, saques_mes: 0, saldo_final: 90, resultado_mes: -10 },
-            { banca: "Giro Certo", saldo_inicial: 67.67, depositos_mes: 0, saques_mes: 0, saldo_final: 67.67, resultado_mes: 0 },
-            { banca: "Sorte Ganha", saldo_inicial: 51.02, depositos_mes: 0, saques_mes: 0, saldo_final: 51.02, resultado_mes: 0 },
-            { banca: "Stake", saldo_inicial: 439.93, depositos_mes: 100, saques_mes: 419.17, saldo_final: 45.11, resultado_mes: -75.65 },
-            { banca: "Betgreen", saldo_inicial: 0, depositos_mes: 20, saques_mes: 0, saldo_final: 40, resultado_mes: 20 },
-            { banca: "1Win", saldo_inicial: 63.58, depositos_mes: 0, saques_mes: 0, saldo_final: 13.78, resultado_mes: -49.8 },
-            { banca: "DollarPlay", saldo_inicial: 0, depositos_mes: 100, saques_mes: 0, saldo_final: 5.11, resultado_mes: -94.89 },
-            { banca: "Alta Stake", saldo_inicial: 51.06, depositos_mes: 0, saques_mes: 51.06, saldo_final: 0, resultado_mes: 0 },
-            { banca: "Bingo em Casa", saldo_inicial: 0, depositos_mes: 150, saques_mes: 285.87, saldo_final: 0, resultado_mes: 135.87 },
-            { banca: "CampeonBet", saldo_inicial: 292.08, depositos_mes: 0, saques_mes: 0, saldo_final: 0, resultado_mes: -292.08 },
-            { banca: "Futamina", saldo_inicial: 12.9, depositos_mes: 0, saques_mes: 0, saldo_final: 0, resultado_mes: -12.9 }
+          "2026-Outubro": [
+            {"banca": "Parimatch", "saldo_inicial": 0, "depositos_mes": 610, "saques_mes": 200, "saldo_final": 146.08, "resultado_mes": -263.92},
+            {"banca": "Stake", "saldo_inicial": 0, "depositos_mes": 225, "saques_mes": 651.44, "saldo_final": 43.58, "resultado_mes": 470.02}
           ],
           "2026-Novembro": [
-            { banca: "Parimatch", saldo_inicial: 146.08, depositos_mes: 850, saques_mes: 1200, saldo_final: 197.75, resultado_mes: 401.67 },
-            { banca: "Stake", saldo_inicial: 43.58, depositos_mes: 515, saques_mes: 43.58, saldo_final: 439.93, resultado_mes: -75.07 },
-            { banca: "CampeonBet", saldo_inicial: 0, depositos_mes: 220, saques_mes: 400, saldo_final: 292.08, resultado_mes: 472.08 }
+            {"banca": "Parimatch", "saldo_inicial": 146.08, "depositos_mes": 850, "saques_mes": 1200, "saldo_final": 197.75, "resultado_mes": 401.67},
+            {"banca": "Stake", "saldo_inicial": 43.58, "depositos_mes": 515, "saques_mes": 43.58, "saldo_final": 439.93, "resultado_mes": -75.07},
+            {"banca": "CampeonBet", "saldo_inicial": 0, "depositos_mes": 220, "saques_mes": 400, "saldo_final": 292.08, "resultado_mes": 472.08}
           ],
-          "2026-Outubro": [
-            { banca: "Parimatch", saldo_inicial: 0, depositos_mes: 610, saques_mes: 200, saldo_final: 146.08, resultado_mes: -263.92 },
-            { banca: "Stake", saldo_inicial: 0, depositos_mes: 225, saques_mes: 651.44, saldo_final: 43.58, resultado_mes: 470.02 }
+          "2026-Dezembro": [
+            {"banca": "Parimatch", "saldo_inicial": 197.75, "depositos_mes": 750, "saques_mes": 450, "saldo_final": 398.33, "resultado_mes": -99.42},
+            {"banca": "99play", "saldo_inicial": 0, "depositos_mes": 500, "saques_mes": 300, "saldo_final": 186.6, "resultado_mes": -13.4},
+            {"banca": "BR365", "saldo_inicial": 190.09, "depositos_mes": 100, "saques_mes": 100, "saldo_final": 251.47, "resultado_mes": 61.38},
+            {"banca": "Finta", "saldo_inicial": 123, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 179.2, "resultado_mes": 56.2},
+            {"banca": "Jogou", "saldo_inicial": 65, "depositos_mes": 50, "saques_mes": 146.4, "saldo_final": 0, "resultado_mes": 31.4},
+            {"banca": "Betaro", "saldo_inicial": 0, "depositos_mes": 128, "saques_mes": 90, "saldo_final": 174.31, "resultado_mes": 136.31},
+            {"banca": "4orbet", "saldo_inicial": 0, "depositos_mes": 100, "saques_mes": 0, "saldo_final": 209.52, "resultado_mes": 109.52},
+            {"banca": "Giro Certo", "saldo_inicial": 67.67, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 67.67, "resultado_mes": 0.0},
+            {"banca": "Sorte Ganha", "saldo_inicial": 51.02, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 0, "resultado_mes": -51.02},
+            {"banca": "Stake", "saldo_inicial": 439.93, "depositos_mes": 100, "saques_mes": 419.17, "saldo_final": 96.45, "resultado_mes": -24.31},
+            {"banca": "Betgreen", "saldo_inicial": 0, "depositos_mes": 20, "saques_mes": 0, "saldo_final": 151.2, "resultado_mes": 131.2},
+            {"banca": "1Win", "saldo_inicial": 63.58, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 13.78, "resultado_mes": -49.8},
+            {"banca": "DollarPlay", "saldo_inicial": 0, "depositos_mes": 100, "saques_mes": 0, "saldo_final": 5.11, "resultado_mes": -94.89},
+            {"banca": "Alta Stake", "saldo_inicial": 51.06, "depositos_mes": 0, "saques_mes": 51.06, "saldo_final": 0, "resultado_mes": 0.0},
+            {"banca": "Bingo em Casa", "saldo_inicial": 0, "depositos_mes": 150, "saques_mes": 285.87, "saldo_final": 71.2, "resultado_mes": 207.07},
+            {"banca": "CampeonBet", "saldo_inicial": 292.08, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 0, "resultado_mes": -292.08},
+            {"banca": "Futamina", "saldo_inicial": 12.9, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 0, "resultado_mes": -12.9}
+          ],
+          "2027-Janeiro": [
+            {"banca": "Parimatch", "saldo_inicial": 398.33, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 398.33, "resultado_mes": 0},
+            {"banca": "99play", "saldo_inicial": 186.6, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 186.6, "resultado_mes": 0},
+            {"banca": "BR365", "saldo_inicial": 251.47, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 251.47, "resultado_mes": 0},
+            {"banca": "Finta", "saldo_inicial": 179.2, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 179.2, "resultado_mes": 0},
+            {"banca": "Jogou", "saldo_inicial": 0, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 0, "resultado_mes": 0},
+            {"banca": "Betaro", "saldo_inicial": 174.31, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 174.31, "resultado_mes": 0},
+            {"banca": "4orbet", "saldo_inicial": 209.52, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 209.52, "resultado_mes": 0},
+            {"banca": "Giro Certo", "saldo_inicial": 67.67, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 67.67, "resultado_mes": 0},
+            {"banca": "Sorte Ganha", "saldo_inicial": 0, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 0, "resultado_mes": 0},
+            {"banca": "Stake", "saldo_inicial": 96.45, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 96.45, "resultado_mes": 0},
+            {"banca": "Betgreen", "saldo_inicial": 151.2, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 151.2, "resultado_mes": 0},
+            {"banca": "1Win", "saldo_inicial": 13.78, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 13.78, "resultado_mes": 0},
+            {"banca": "DollarPlay", "saldo_inicial": 5.11, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 5.11, "resultado_mes": 0},
+            {"banca": "Alta Stake", "saldo_inicial": 0, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 0, "resultado_mes": 0},
+            {"banca": "Bingo em Casa", "saldo_inicial": 71.2, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 71.2, "resultado_mes": 0},
+            {"banca": "CampeonBet", "saldo_inicial": 0, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 0, "resultado_mes": 0},
+            {"banca": "Futamina", "saldo_inicial": 0, "depositos_mes": 0, "saques_mes": 0, "saldo_final": 0, "resultado_mes": 0}
           ]
         }
       };
@@ -338,47 +358,53 @@
             if (Array.isArray(v) && v.length) DADOS.bancasPorChave[normPeriodo(k, vigAno).chave] = v;
           }
         }
+        montarFiltros();
+      }
+
+      const ORDEM = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+      const ordemChave = (k) => { const [a, m] = k.split("-"); return Number(a) * 100 + ORDEM.indexOf(m); };
+      const chaves = () => Object.keys(DADOS.bancasPorChave).sort((a, b) => ordemChave(a) - ordemChave(b));
+
+      function montarFiltros() {
+        const ks = chaves(), [anoVig, mesVig] = DADOS.vigChave.split("-");
+        const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+        const set = (id, html, valor) => { const el = document.getElementById(id); el.innerHTML = html; el.value = valor; };
+        const anos = [...new Set(ks.map((k) => k.split("-")[0]))];
+        const meses = ORDEM.filter((m) => ks.some((k) => k.endsWith("-" + m)));
+        set("seletorAno", anos.map((a) => opt(a, a)).join("") + opt("__TODOS_ANOS__", "Todos os anos"), anoVig);
+        set("seletorPeriodo", meses.map((m) => opt(m, m)).join("") + opt("__TODOS__", "Todos os períodos"), mesVig);
+        const porMes = opt("__TODOS__", "Todo o período") + [...ks].reverse().map((k) => opt(k, k.replace("-", " / "))).join("");
+        set("periodoGrafSaldo", porMes, DADOS.vigChave);
+        set("periodoGrafResultado", porMes, "__TODOS__");
+        document.querySelector('[data-tab="bancas"]').textContent = `Bancas (${(DADOS.bancasPorChave[DADOS.vigChave] || []).length})`;
+      }
+
+      function chaveFiltro() {
+        const ano = document.getElementById("seletorAno").value;
+        const per = document.getElementById("seletorPeriodo").value;
+        if (per === "__TODOS__") return ano === "__TODOS_ANOS__" ? "__TODOS__" : ano;
+        const ks = chaves().filter((k) => k.endsWith("-" + per) && (ano === "__TODOS_ANOS__" || k.startsWith(ano + "-")));
+        return ks.pop() || (ano === "__TODOS_ANOS__" ? "__TODOS__" : ano);
       }
 
       function getBancas(chave) {
-        const vigList = DADOS.bancasPorChave[DADOS.vigChave] || DADOS.bancasPorChave["2026-Dezembro"] || [];
-        if (chave === "__TODOS__") {
+        if (chave === "__TODOS__" || /^\d{4}$/.test(chave)) {
           const map = new Map();
-          for (const b of vigList) {
-            map.set(b.banca, {
-              banca: b.banca,
-              saldo_inicial: num(b.saldo_inicial),
-              depositos_mes: 0,
-              saques_mes: 0,
-              resultado_mes: 0,
-              saldo_final: num(b.saldo_final)
-            });
-          }
-          const mesesOrdenados = ["2026-Outubro", "2026-Novembro", DADOS.vigChave]
-            .filter((k, i, arr) => arr.indexOf(k) === i && Array.isArray(DADOS.bancasPorChave[k]));
-          for (const k of mesesOrdenados) {
-            for (const b of DADOS.bancasPorChave[k] || []) {
-              if (!map.has(b.banca)) {
-                map.set(b.banca, {
-                  banca: b.banca,
-                  saldo_inicial: num(b.saldo_inicial),
-                  depositos_mes: 0,
-                  saques_mes: 0,
-                  resultado_mes: 0,
-                  saldo_final: 0
-                });
-              }
+          for (const k of chaves().filter((k) => chave === "__TODOS__" || k.startsWith(chave + "-"))) {
+            for (const b of DADOS.bancasPorChave[k]) {
+              if (!map.has(b.banca)) map.set(b.banca, { banca: b.banca, saldo_inicial: num(b.saldo_inicial), depositos_mes: 0, saques_mes: 0, resultado_mes: 0 });
               const e = map.get(b.banca);
               e.depositos_mes = round2(e.depositos_mes + num(b.depositos_mes));
               e.saques_mes = round2(e.saques_mes + num(b.saques_mes));
               e.resultado_mes = round2(e.resultado_mes + num(b.resultado_mes));
+              e.saldo_final = num(b.saldo_final);
             }
           }
           return Array.from(map.values())
             .map((b) => ({ ...b, status: b.saldo_final > 0.004 ? "ativa" : "zerada" }))
             .sort((a, b) => b.resultado_mes - a.resultado_mes);
         }
-        const base = DADOS.bancasPorChave[chave] || vigList;
+        const base = DADOS.bancasPorChave[chave] || [];
         return base.map((b) => {
           const sf = num(b.saldo_final);
           return {
@@ -397,7 +423,7 @@
         const W = 640, H = 275, pL = 62, pR = 16, pT = 38, pB = 34, pW = W - pL - pR, pH = H - pT - pB;
         const maxV = Math.max(100, ...periodos.flatMap((p) => [Math.abs(p.depositos), Math.abs(p.saques), Math.abs(p.resultado)]));
         const gW = pW / Math.max(1, periodos.length);
-        const bW = Math.min(44, (gW - 36) / 3);
+        const bW = Math.max(4, Math.min(44, (gW - 36) / 3));
         const gap = Math.max(5, bW * 0.16);
         let svg = `<svg xmlns="http://www.w3.org/2000/svg" class="svg-chart" viewBox="0 0 ${W} ${H}">`;
         for (let i = 0; i <= 4; i++) {
@@ -476,7 +502,7 @@
         const filtro = document.getElementById("filtroStatus").value;
         const ano = document.getElementById("seletorAno").value;
         const per = document.getElementById("seletorPeriodo").value;
-        const chaveTab = (ano === "__TODOS_ANOS__" ? "2026" : ano) + "-" + (per === "__TODOS__" ? "Dezembro" : per);
+        const chaveTab = chaveFiltro();
         const listaTab = getBancas(chaveTab).filter((b) => filtro === "todas" || b.status === filtro);
         document.getElementById("tbodyBancas").innerHTML = listaTab.map((b) => {
           const z = b.status === "zerada";
@@ -492,12 +518,11 @@
         try {
           const ano = document.getElementById("seletorAno").value;
           const per = document.getElementById("seletorPeriodo").value;
-          const resumoAno = ano === "__TODOS_ANOS__" ? DADOS.resumo : DADOS.resumo.filter((r) => String(r.ano) === ano);
+          const ordenado = [...DADOS.resumo].sort((a, b) => ordemChave(a.chave) - ordemChave(b.chave));
+          const resumoAno = ano === "__TODOS_ANOS__" ? ordenado : ordenado.filter((r) => String(r.ano) === ano);
           const resumoPer = per === "__TODOS__" ? resumoAno : resumoAno.filter((r) => r.periodo === per);
 
-          const chaveSelecionada = (ano === "__TODOS_ANOS__" ? "2026" : ano) + "-" + per;
-          const temHistoricoMes = per !== "__TODOS__" && Array.isArray(DADOS.bancasPorChave[chaveSelecionada]) && DADOS.bancasPorChave[chaveSelecionada].length > 0;
-          const bancasSaldo = temHistoricoMes ? getBancas(chaveSelecionada) : getBancas(DADOS.vigChave);
+          const bancasSaldo = getBancas(chaveFiltro());
 
           const dep = resumoPer.reduce((s, r) => s + r.depositos, 0);
           const saq = resumoPer.reduce((s, r) => s + r.saques, 0);
@@ -620,6 +645,7 @@
           });
       }
 
+      montarFiltros();
       render();
       carregarDados(false);
     })();
