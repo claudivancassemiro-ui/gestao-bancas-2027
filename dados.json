@@ -22,9 +22,9 @@
     {
       "ano": 2026,
       "periodo": "Dezembro",
-      "depositos": 1998,
+      "depositos": 2058,
       "saques": 2292.52,
-      "resultado": 545.28
+      "resultado": 584.28
     },
     {
       "ano": 2027,
@@ -169,6 +169,14 @@
       "depositos_mes": 0,
       "saques_mes": 0,
       "saldo_final": 0,
+      "resultado_mes": 0
+    },
+    {
+      "banca": "Superbet",
+      "saldo_inicial": 99,
+      "depositos_mes": 0,
+      "saques_mes": 0,
+      "saldo_final": 99,
       "resultado_mes": 0
     }
   ],
@@ -353,6 +361,14 @@
         "saques_mes": 0,
         "saldo_final": 0,
         "resultado_mes": -12.9
+      },
+      {
+        "banca": "Superbet",
+        "saldo_inicial": 0,
+        "depositos_mes": 60,
+        "saques_mes": 0,
+        "saldo_final": 99,
+        "resultado_mes": 39
       }
     ],
     "2027-Janeiro": [
@@ -490,6 +506,14 @@
         "depositos_mes": 0,
         "saques_mes": 0,
         "saldo_final": 0,
+        "resultado_mes": 0
+      },
+      {
+        "banca": "Superbet",
+        "saldo_inicial": 99,
+        "depositos_mes": 0,
+        "saques_mes": 0,
+        "saldo_final": 99,
         "resultado_mes": 0
       }
     ]
