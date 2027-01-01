@@ -29,9 +29,9 @@
     {
       "ano": 2027,
       "periodo": "Janeiro",
-      "depositos": 0,
+      "depositos": 40,
       "saques": 96.45,
-      "resultado": 83.8
+      "resultado": 43.8
     }
   ],
   "bancas_vigentes": [
@@ -174,10 +174,10 @@
     {
       "banca": "Superbet",
       "saldo_inicial": 99,
-      "depositos_mes": 0,
+      "depositos_mes": 40,
       "saques_mes": 0,
       "saldo_final": 99,
-      "resultado_mes": 0
+      "resultado_mes": -40
     }
   ],
   "historico_bancas": {
@@ -511,10 +511,10 @@
       {
         "banca": "Superbet",
         "saldo_inicial": 99,
-        "depositos_mes": 0,
+        "depositos_mes": 40,
         "saques_mes": 0,
         "saldo_final": 99,
-        "resultado_mes": 0
+        "resultado_mes": -40
       }
     ]
   },
@@ -531,6 +531,13 @@
       "banca": "Parimatch",
       "saldo": 482.13,
       "deposito": 0,
+      "saque": 0
+    },
+    {
+      "data": "2027-01-01",
+      "banca": "Superbet",
+      "saldo": 99,
+      "deposito": 40,
       "saque": 0
     }
   ]
