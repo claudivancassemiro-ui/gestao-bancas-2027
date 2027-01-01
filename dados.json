@@ -31,7 +31,7 @@
       "periodo": "Janeiro",
       "depositos": 40,
       "saques": 96.45,
-      "resultado": 43.8
+      "resultado": 83.8
     }
   ],
   "bancas_vigentes": [
@@ -176,8 +176,8 @@
       "saldo_inicial": 99,
       "depositos_mes": 40,
       "saques_mes": 0,
-      "saldo_final": 99,
-      "resultado_mes": -40
+      "saldo_final": 139,
+      "resultado_mes": 0
     }
   ],
   "historico_bancas": {
@@ -513,8 +513,8 @@
         "saldo_inicial": 99,
         "depositos_mes": 40,
         "saques_mes": 0,
-        "saldo_final": 99,
-        "resultado_mes": -40
+        "saldo_final": 139,
+        "resultado_mes": 0
       }
     ]
   },
@@ -538,6 +538,13 @@
       "banca": "Superbet",
       "saldo": 99,
       "deposito": 40,
+      "saque": 0
+    },
+    {
+      "data": "2027-01-01",
+      "banca": "Superbet",
+      "saldo": 139,
+      "deposito": 0,
       "saque": 0
     }
   ]
