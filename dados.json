@@ -31,7 +31,7 @@
       "periodo": "Janeiro",
       "depositos": 0,
       "saques": 96.45,
-      "resultado": 0
+      "resultado": 83.8
     }
   ],
   "bancas_vigentes": [
@@ -40,8 +40,8 @@
       "saldo_inicial": 398.33,
       "depositos_mes": 0,
       "saques_mes": 0,
-      "saldo_final": 398.33,
-      "resultado_mes": 0
+      "saldo_final": 482.13,
+      "resultado_mes": 83.8
     },
     {
       "banca": "99play",
@@ -377,8 +377,8 @@
         "saldo_inicial": 398.33,
         "depositos_mes": 0,
         "saques_mes": 0,
-        "saldo_final": 398.33,
-        "resultado_mes": 0
+        "saldo_final": 482.13,
+        "resultado_mes": 83.8
       },
       {
         "banca": "99play",
@@ -525,6 +525,13 @@
       "saldo": 0,
       "deposito": 0,
       "saque": 96.45
+    },
+    {
+      "data": "2027-01-01",
+      "banca": "Parimatch",
+      "saldo": 482.13,
+      "deposito": 0,
+      "saque": 0
     }
   ]
 }
