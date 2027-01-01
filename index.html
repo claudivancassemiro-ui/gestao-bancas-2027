@@ -41,7 +41,7 @@
       background: var(--accent-2); color: #f8fafc; border-color: var(--accent-2);
       font-weight: 600;
     }
-    select, textarea, input[type="file"] {
+    select, textarea, input[type="file"], input[type="text"], input[type="password"], input[type="date"] {
       background: var(--panel); color: var(--text); border: 1px solid var(--border);
       padding: 8px 11px; border-radius: 8px; font-size: 0.88rem;
     }
@@ -80,6 +80,8 @@
     .pos { color: #7dd3b0; }
     .neg { color: #e598a3; }
     .hidden { display: none; }
+    #tbodyHoje input { width: 105px; }
+    #tbodyHoje td { padding: 6px 8px; }
     .actions-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
     .msg-box { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 0.86rem; border: 1px solid var(--border); background: var(--panel-2); }
     .err-note { margin-bottom: 14px; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(201, 91, 107, 0.5); background: rgba(201, 91, 107, 0.12); color: #f5c2c9; font-size: 0.86rem; }
@@ -109,6 +111,7 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="mensal" type="button">Movimentação Mensal</button>
       <button class="tab-btn" data-tab="bancas" type="button">Bancas (18)</button>
+      <button class="tab-btn" data-tab="hoje" type="button">Atualizar hoje</button>
       <button class="tab-btn" data-tab="importar" type="button">Importar JSON</button>
     </div>
 
@@ -196,6 +199,25 @@
       </div>
     </section>
 
+    <section id="tab-hoje" class="hidden">
+      <div class="card table-wrap">
+        <div class="chart-header"><strong>Atualizar hoje</strong><input id="dataLanc" type="date" /></div>
+        <div class="actions-row" style="margin-bottom:10px">
+          <input id="token" type="password" placeholder="Token do GitHub" autocomplete="off" />
+          <button id="btnConectar" type="button">Conectar</button>
+          <button id="btnSair" type="button">Esquecer token</button>
+        </div>
+        <div class="subtitle">Altere o saldo das casas que mudaram. Em depósito e saque, informe só o que ainda não foi lançado.</div>
+        <table><thead><tr><th>Banca</th><th>Saldo atual</th><th>Depósito</th><th>Saque</th></tr></thead><tbody id="tbodyHoje"></tbody></table>
+        <div class="actions-row">
+          <input id="novaBanca" type="text" placeholder="Nova casa" />
+          <button id="btnNova" type="button">Incluir</button>
+          <button id="btnSalvar" class="primary" type="button">Salvar</button>
+        </div>
+        <div id="msgHoje" class="msg-box hidden"></div>
+      </div>
+    </section>
+
     <section id="tab-importar" class="hidden">
       <div class="card">
         <strong>Importar dados.json direto no gerenciador</strong>
@@ -206,7 +228,7 @@
         <textarea id="txtJson" placeholder='{"meta":{"ano_vigente":2026,"periodo_vigente":"Dezembro"},"resumo_mensal":[],"bancas_vigentes":[]}'></textarea>
         <div class="actions-row">
           <button id="btnAplicarJson" class="primary" type="button">Aplicar JSON</button>
-          <button id="btnLimparOverride" type="button">Limpar override local (usar ./dados.json)</button>
+          <button id="btnLimparOverride" type="button">Recarregar dados do repositório</button>
           <button id="btnBaixarJson" type="button">Baixar JSON atual</button>
         </div>
         <div id="msgImportar" class="msg-box hidden"></div>
@@ -558,8 +580,9 @@
       document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => {
         const tab = b.dataset.tab;
         document.querySelectorAll(".tab-btn").forEach((x) => x.classList.toggle("active", x.dataset.tab === tab));
-        ["mensal", "bancas", "importar"].forEach((id) => document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab));
+        ["mensal", "bancas", "hoje", "importar"].forEach((id) => document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab));
         if (tab === "bancas") renderBancas();
+        if (tab === "hoje") montarHoje();
       }));
 
       ["seletorAno", "seletorPeriodo"].forEach((id) => document.getElementById(id).addEventListener("change", render));
@@ -599,8 +622,8 @@
 
       document.getElementById("btnLimparOverride").addEventListener("click", () => {
         localStorage.removeItem(LS_JSON);
-        carregarDados(true);
-        setMsgImportar("Override local removido. Recarregado a partir de ./dados.json.");
+        carregarDados();
+        setMsgImportar("Dados recarregados do repositório.");
       });
 
       document.getElementById("btnBaixarJson").addEventListener("click", () => {
@@ -618,38 +641,154 @@
         URL.revokeObjectURL(a.href);
       });
 
-      function carregarDados(ignorarOverride) {
-        if (!ignorarOverride) {
-          try {
-            const salvo = localStorage.getItem(LS_JSON);
-            if (salvo) {
-              const parsed = JSON.parse(salvo);
-              aplicarJsonExterno(parsed);
-              document.getElementById("txtJson").value = JSON.stringify(parsed, null, 2);
-              render();
-              return;
-            }
-          } catch (_) {}
-        }
-        fetch("./dados.json?t=" + Date.now(), { cache: "no-store" })
-          .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
-          .then((j) => {
-            if (j) {
-              limparErro();
-              aplicarJsonExterno(j);
-              document.getElementById("txtJson").value = JSON.stringify(j, null, 2);
-              render();
-            }
-          })
-          .catch((err) => {
-            mostrarErro("Não foi possível ler dados.json (" + err.message + "). A exibir dados locais.");
-            render();
-          });
+      const API = "https://api.github.com/repos/claudivancassemiro-ui/gestao-bancas-2027/contents/dados.json";
+      const LS_TOKEN = "gb_github_token";
+      const $ = (id) => document.getElementById(id);
+      let linhas = [];
+      const ler = () => { try { return localStorage.getItem(LS_TOKEN); } catch (_) { return null; } };
+      const msgHoje = (t) => { $("msgHoje").textContent = t; $("msgHoje").classList.remove("hidden"); };
+
+      async function lerGitHub() {
+        const r = await fetch(API + "?t=" + Date.now(), { cache: "no-store", headers: { Authorization: "Bearer " + ler(), Accept: "application/vnd.github+json" } });
+        if (!r.ok) throw new Error(r.status === 401 ? "token inválido ou vencido" : "GitHub respondeu " + r.status);
+        const f = await r.json();
+        const bytes = Uint8Array.from(atob(f.content.replace(/\s/g, "")), (c) => c.charCodeAt(0));
+        return { sha: f.sha, json: JSON.parse(new TextDecoder().decode(bytes)) };
       }
+
+      function usar(json) {
+        aplicarJsonExterno(json);
+        $("txtJson").value = JSON.stringify(json, null, 2);
+        render();
+        montarHoje();
+      }
+
+      async function carregarDados() {
+        try {
+          if (ler()) usar((await lerGitHub()).json);
+          else {
+            const r = await fetch("./dados.json?t=" + Date.now(), { cache: "no-store" });
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            usar(await r.json());
+          }
+          limparErro();
+        } catch (err) {
+          mostrarErro("Não foi possível ler os dados atualizados (" + err.message + "). Os valores na tela podem estar desatualizados.");
+          render();
+          montarHoje();
+        }
+      }
+
+      function montarHoje() {
+        linhas = (DADOS.bancasPorChave[DADOS.vigChave] || []).map((b) => ({ banca: b.banca, saldo: num(b.saldo_final) }));
+        desenharHoje();
+      }
+
+      const txt = (v) => v.toFixed(2).replace(".", ",");
+      function desenharHoje() {
+        $("tbodyHoje").innerHTML = linhas.map((l, i) => `<tr><td>${esc(l.banca)}</td><td><input type="text" inputmode="decimal" id="s${i}" value="${txt(l.saldo)}"></td><td><input type="text" inputmode="decimal" id="d${i}"></td><td><input type="text" inputmode="decimal" id="q${i}"></td></tr>`).join("");
+      }
+
+      function valor(t) {
+        let s = String(t || "").replace(/[R$\s]/g, "");
+        if (!s) return 0;
+        if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+        const n = Number(s);
+        if (!Number.isFinite(n) || n < 0) throw new Error(`Valor inválido: "${t}"`);
+        return round2(n);
+      }
+
+      function lancar(json, data, itens) {
+        const [ano, m] = data.split("-").map(Number);
+        const mes = ORDEM[m - 1], chave = ano + "-" + mes, anoVig = json.meta?.ano_vigente;
+        const hist = {};
+        for (const [k, v] of Object.entries(json.historico_bancas || {})) hist[normPeriodo(k, anoVig).chave] = v;
+        const ultima = Object.keys(hist).sort((a, b) => ordemChave(a) - ordemChave(b)).pop();
+        if (!ultima) throw new Error("O dados.json do repositório não tem historico_bancas. Envie a versão nova primeiro.");
+        if (ordemChave(chave) < ordemChave(ultima)) throw new Error("A data é de um mês já fechado (" + ultima.replace("-", " / ") + " está aberto).");
+        if (!hist[chave]) hist[chave] = hist[ultima].map((b) => ({ banca: b.banca, saldo_inicial: num(b.saldo_final), depositos_mes: 0, saques_mes: 0, saldo_final: num(b.saldo_final), resultado_mes: 0 }));
+        json.lancamentos = json.lancamentos || [];
+        for (const it of itens) {
+          let b = hist[chave].find((x) => x.banca === it.banca);
+          if (!b) hist[chave].push((b = { banca: it.banca, saldo_inicial: 0, depositos_mes: 0, saques_mes: 0, saldo_final: 0, resultado_mes: 0 }));
+          b.depositos_mes = round2(num(b.depositos_mes) + it.deposito);
+          b.saques_mes = round2(num(b.saques_mes) + it.saque);
+          b.saldo_final = it.saldo;
+          b.resultado_mes = round2(b.saldo_final - num(b.saldo_inicial) - b.depositos_mes + b.saques_mes);
+          json.lancamentos.push({ data, ...it });
+        }
+        const soma = (k) => round2(hist[chave].reduce((s, b) => s + num(b[k]), 0));
+        const resumo = (json.resumo_mensal || []).filter((r) => normPeriodo(r.periodo, r.ano || anoVig).chave !== chave);
+        resumo.push({ ano, periodo: mes, depositos: soma("depositos_mes"), saques: soma("saques_mes"), resultado: soma("resultado_mes") });
+        json.resumo_mensal = resumo;
+        json.historico_bancas = hist;
+        json.bancas_vigentes = hist[chave];
+        json.meta = { ...json.meta, ano_vigente: ano, periodo_vigente: mes };
+        return json;
+      }
+
+      async function salvar() {
+        const btn = $("btnSalvar");
+        btn.disabled = true;
+        try {
+          if (!ler()) throw new Error("Informe o token e toque em Conectar.");
+          const itens = [];
+          linhas.forEach((l, i) => {
+            if (!$("s" + i).value.trim()) throw new Error("Saldo vazio em " + l.banca);
+            const it = { banca: l.banca, saldo: valor($("s" + i).value), deposito: valor($("d" + i).value), saque: valor($("q" + i).value) };
+            if (l.nova || it.saldo !== round2(l.saldo) || it.deposito || it.saque) itens.push(it);
+          });
+          if (!itens.length) throw new Error("Nada foi alterado.");
+          msgHoje("Salvando...");
+          const { sha, json } = await lerGitHub();
+          const novo = lancar(json, $("dataLanc").value, itens);
+          const bytes = new TextEncoder().encode(JSON.stringify(novo, null, 2) + "\n");
+          const r = await fetch(API, {
+            method: "PUT",
+            headers: { Authorization: "Bearer " + ler(), Accept: "application/vnd.github+json" },
+            body: JSON.stringify({ message: "Lançamento " + $("dataLanc").value, content: btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join("")), sha })
+          });
+          if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? "o token não tem permissão de escrita neste repositório" : "GitHub respondeu " + r.status);
+          usar(novo);
+          msgHoje("Salvo no GitHub: " + itens.length + " casa(s) atualizada(s).");
+        } catch (err) {
+          msgHoje("Não salvo: " + err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      const hoje = new Date();
+      $("dataLanc").value = new Date(hoje - hoje.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      $("btnSalvar").addEventListener("click", salvar);
+      $("btnConectar").addEventListener("click", async () => {
+        const t = $("token").value.trim();
+        if (!t) return;
+        try {
+          localStorage.setItem(LS_TOKEN, t);
+          usar((await lerGitHub()).json);
+          $("token").value = "";
+          limparErro();
+          msgHoje("Conectado.");
+        } catch (err) {
+          localStorage.removeItem(LS_TOKEN);
+          msgHoje("Não conectou: " + err.message);
+        }
+      });
+      $("btnSair").addEventListener("click", () => { localStorage.removeItem(LS_TOKEN); msgHoje("Token removido deste aparelho."); });
+      $("btnNova").addEventListener("click", () => {
+        const nome = $("novaBanca").value.trim();
+        if (!nome || linhas.some((l) => l.banca.toLowerCase() === nome.toLowerCase())) return;
+        const digitado = linhas.map((_, i) => ["s", "d", "q"].map((p) => $(p + i).value));
+        linhas.push({ banca: nome, saldo: 0, nova: true });
+        desenharHoje();
+        digitado.forEach((v, i) => ["s", "d", "q"].forEach((p, j) => { $(p + i).value = v[j]; }));
+        $("novaBanca").value = "";
+      });
 
       montarFiltros();
       render();
-      carregarDados(false);
+      carregarDados();
     })();
   </script>
 </body>
