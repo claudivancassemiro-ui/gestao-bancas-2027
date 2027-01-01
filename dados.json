@@ -30,7 +30,7 @@
       "ano": 2027,
       "periodo": "Janeiro",
       "depositos": 0,
-      "saques": 0,
+      "saques": 96.45,
       "resultado": 0
     }
   ],
@@ -111,8 +111,8 @@
       "banca": "Stake",
       "saldo_inicial": 96.45,
       "depositos_mes": 0,
-      "saques_mes": 0,
-      "saldo_final": 96.45,
+      "saques_mes": 96.45,
+      "saldo_final": 0,
       "resultado_mes": 0
     },
     {
@@ -288,7 +288,7 @@
         "depositos_mes": 0,
         "saques_mes": 0,
         "saldo_final": 67.67,
-        "resultado_mes": 0.0
+        "resultado_mes": 0
       },
       {
         "banca": "Sorte Ganha",
@@ -296,7 +296,7 @@
         "depositos_mes": 0,
         "saques_mes": 50.02,
         "saldo_final": 0,
-        "resultado_mes": -1.0
+        "resultado_mes": -1
       },
       {
         "banca": "Stake",
@@ -336,7 +336,7 @@
         "depositos_mes": 0,
         "saques_mes": 51.06,
         "saldo_final": 0,
-        "resultado_mes": 0.0
+        "resultado_mes": 0
       },
       {
         "banca": "Bingo em Casa",
@@ -448,8 +448,8 @@
         "banca": "Stake",
         "saldo_inicial": 96.45,
         "depositos_mes": 0,
-        "saques_mes": 0,
-        "saldo_final": 96.45,
+        "saques_mes": 96.45,
+        "saldo_final": 0,
         "resultado_mes": 0
       },
       {
@@ -517,5 +517,14 @@
         "resultado_mes": 0
       }
     ]
-  }
+  },
+  "lancamentos": [
+    {
+      "data": "2027-01-01",
+      "banca": "Stake",
+      "saldo": 0,
+      "deposito": 0,
+      "saque": 96.45
+    }
+  ]
 }
