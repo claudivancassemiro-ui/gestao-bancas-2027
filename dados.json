@@ -31,7 +31,7 @@
       "periodo": "Janeiro",
       "depositos": 140,
       "saques": 96.45,
-      "resultado": 200.44
+      "resultado": 212.45
     }
   ],
   "bancas_vigentes": [
@@ -56,8 +56,8 @@
       "saldo_inicial": 251.47,
       "depositos_mes": 0,
       "saques_mes": 0,
-      "saldo_final": 251.47,
-      "resultado_mes": 0
+      "saldo_final": 263.48,
+      "resultado_mes": 12.01
     },
     {
       "banca": "Finta",
@@ -393,8 +393,8 @@
         "saldo_inicial": 251.47,
         "depositos_mes": 0,
         "saques_mes": 0,
-        "saldo_final": 251.47,
-        "resultado_mes": 0
+        "saldo_final": 263.48,
+        "resultado_mes": 12.01
       },
       {
         "banca": "Finta",
@@ -558,6 +558,13 @@
       "data": "2027-01-01",
       "banca": "Parimatch",
       "saldo": 598.77,
+      "deposito": 0,
+      "saque": 0
+    },
+    {
+      "data": "2027-01-01",
+      "banca": "BR365",
+      "saldo": 263.48,
       "deposito": 0,
       "saque": 0
     }
